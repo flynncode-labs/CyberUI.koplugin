@@ -53,7 +53,7 @@ KOReader nightly v2026.07.2-451 pro macOS, bez okna, displej bez barev.
 - Na Apollu: `netstate.lua` spuštěný v tamním LuaJITu vrátil SSH 22, WireGuard OFF, signál 100 % (wifid 5/5) a správnou IP i jméno; HUD s IP a signálem je vidět na Flynnově snímku.
 - Neověřeno: zapnutý WireGuard a vypnutý `apollo-ssh`; `luacheck` lokálně není.
 - Zálohy na Apollu jsou v `koreader/cyberui-backup`, verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
-- Aktualizace nabízí plugin jen z `flynncode-labs/CyberUI.koplugin`, kde zatím žádné vydání není. Vydání musí mít tag vyšší než `v1.6.1`, stejnou verzi v `cyberui/version.lua` a přiložený zip z `tools/build-release.sh`. Verze z původního repa je potřeba převzít ručně.
+- Aktualizace nabízí plugin jen z `flynncode-labs/CyberUI.koplugin`, kde zatím žádné vydání není. Tahle změna (PR #11) je v `main`, na Apollo půjde s příští úpravou; do té doby tam aktualizaci neinstaluj. Vydání musí mít tag vyšší než `v1.6.1`, stejnou verzi v `cyberui/version.lua` a přiložený zip z `tools/build-release.sh`. Verze z původního repa je potřeba převzít ručně.
 
 Snímky v `docs/issue-4/`. KOReader pro testy je na Aresu v `~/Flynncode/CyberUI.koplugin/tests/emulator` (mimo git, návod v jeho `README.md`).
 
