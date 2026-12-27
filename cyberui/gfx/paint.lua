@@ -60,13 +60,14 @@ function Paint.chamferFrame(bb, x, y, w, h, cut, spec, t, c)
     fill(bb, x + (bl and cut or 0), y + h - t, w - (bl and cut or 0) - (br and cut or 0), t, c)
     fill(bb, x, y + (tl and cut or 0), t, h - (tl and cut or 0) - (bl and cut or 0), c)
     fill(bb, x + w - t, y + (tr and cut or 0), t, h - (tr and cut or 0) - (br and cut or 0), c)
-    -- the diagonals, one short run per row
+    -- the diagonals, one short run per row, starting on the first pixel Paint.chamfer
+    -- fills: line, fill, shadow and press all share that edge
     for i = 0, cut - 1 do
         local inset = cut - i
-        if tl then fill(bb, x + inset - 1, y + i, diag, 1, c) end
-        if tr then fill(bb, x + w - inset + 1 - diag, y + i, diag, 1, c) end
-        if bl then fill(bb, x + inset - 1, y + h - 1 - i, diag, 1, c) end
-        if br then fill(bb, x + w - inset + 1 - diag, y + h - 1 - i, diag, 1, c) end
+        if tl then fill(bb, x + inset, y + i, diag, 1, c) end
+        if tr then fill(bb, x + w - inset - diag, y + i, diag, 1, c) end
+        if bl then fill(bb, x + inset, y + h - 1 - i, diag, 1, c) end
+        if br then fill(bb, x + w - inset - diag, y + h - 1 - i, diag, 1, c) end
     end
 end
 

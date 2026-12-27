@@ -14,6 +14,7 @@ What a thing is decides which of its corners are cut and how deep. Code names a 
 
 - There are two depths, `cut` (12) and `cut_small` (8), in `themes/cyberdeck.lua`. Every cut is at 45 degrees, and outlines are `stroke` thick.
 - A state changes the fill, line or stripes, never the outline: selected, pressed and disabled keep the shape and the size.
+- Line, fill, shadow and press share one edge, so a press inverts the whole outline and nothing beside it.
 - What is under a cut corner stays as it was. `Paint.keepCorners` does that for painting that knows only whole boxes.
 
 ## Using it

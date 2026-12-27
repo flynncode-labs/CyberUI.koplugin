@@ -6,7 +6,7 @@
 
 - `cyberui/ui/outline.lua` (nový): sedm pojmenovaných obrysů a dvě hloubky zkosení. Pravidla, záměrné výjimky a seznam obrazovek jsou v [docs/OUTLINES.md](docs/OUTLINES.md).
 - `cyberui/ui/button.lua`, `panel.lua`, `cover.lua`, `avatar.lua`, `statusrow.lua`, `cyberui/host.lua`: tvar určuje role. Výběr, stisk ani nedostupnost ho nemění a stín i stisk kopírují obrys.
-- `cyberui/gfx/paint.lua`: `keepCorners` nechá pod zkosením to, co tam bylo, a `chamferInvert` invertuje jen tvar tlačítka. Boční závorky odpadly.
+- `cyberui/gfx/paint.lua`: `keepCorners` nechá pod zkosením to, co tam bylo, a `chamferInvert` invertuje jen tvar tlačítka. Boční závorky odpadly. Tah diagonály leží uvnitř stejné masky jako výplň, stín a stisk (výhrada z review, dřív ji o pixel přesahoval).
 - Obrazovky a vzhled dialogů KOReaderu: ručně zadané rohy nahradily role. Cancel a Close jsou všude obrysové tlačítko.
 - `tests/lint.lua` hlásí rohy zadané ručně, `tests/features.lua` hlídá role a čistotu rohů i v nočním režimu, `tests/e2e/corners.lua` (nový) fotí obrazovky a vypisuje rozměry všech prvků.
 
@@ -15,10 +15,11 @@
 KOReader nightly v2026.07.2-451 pro macOS, bez okna, 1272 × 1696.
 
 - r1 #14 | T2: rozměry a poloha všech 5431 prvků na 51 snímcích shodné s verzí před změnou (`84786b7`); po sjednocení hloubky ikon porovnáno znovu, liší se jen volné místo na disku, náhodné ID a cesta běhu | `corners` 44 PASS / 0 FAIL; `activefile` (#10) 113 / 0; `coverfit` (#2) 8 / 0; `topbarlooks` (#4) 5 / 0; `pressed` 25 / 0; `skins` 21 / 0; `skininput` 14 / 0; `ownkeyboard` 10 / 0; sady widgets, screens, features, typing, stats, install 2210 / 0; lint a překlady 0 problémů | bugs 0
+- r2 #14 (oprava masky diagonály po review) | T2: nový pixelový test všech sedmi obrysů ve dne i v noci (obrys = stisk = stín), na `b93f7de` selže, po opravě projde; rozměry 5431 prvků beze změny, na snímcích se posunuly jen diagonály o pixel | sady 2266 / 0; všech osm scénářů z r1 znovu se stejnými počty, 0 FAIL; lint a překlady 0 problémů | bugs 1 (opraveno)
 - Noční režim: domovská obrazovka, sbírky, launcher, diagnostika, ID karta a jeden jack-in prohlédnuté na snímcích.
 - Jen ve zdrojáku: shards, koš, ořez fotky, Deck, karty vydání, nákup v obchodě a část dialogů KOReaderu (slovník, světlo, síť, řazení, stav knihy). Používají stejné prvky.
 
-Snímky v `docs/issue-14/`: `screens.png` a `panels.png` (před a po), `settings-night.png`.
+Snímky v `docs/issue-14/`: `screens.png` a `panels.png` (před a po), `settings-night.png`. Jsou z revize `b93f7de`, pixelový posun diagonál na nich není.
 
 ## K posouzení
 

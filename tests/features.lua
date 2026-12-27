@@ -405,8 +405,8 @@ do
         bb:fill(BB.Color8(0x99))
         face:paint(bb, 0, 0)
         local outside, inside = true, true
-        for i = 0, cut - 2 do
-            for c = 0, cut - i - 2 do
+        for i = 0, cut - 1 do
+            for c = 0, cut - i - 1 do
                 outside = outside and bb:getPixel(c, i):getColor8().a == 0x99 and bb:getPixel(w - 1 - c, h - 1 - i):getColor8().a == 0x99
             end
         end
@@ -2344,8 +2344,8 @@ do
             el:paint(bb, 0, 0)
             local cut, corners = el:cuts()
             local clean = true
-            for i = 0, cut - 2 do
-                for c = 0, cut - i - 2 do
+            for i = 0, cut - 1 do
+                for c = 0, cut - i - 1 do
                     for spec, at in pairs({ t = { c, i }, r = { 199 - c, i }, b = { 199 - c, 119 - i }, l = { c, 119 - i } }) do
                         if corners:find(spec) then clean = clean and bb:getPixel(at[1], at[2]):getColor8().a == ground end
                     end
@@ -2353,6 +2353,52 @@ do
             end
             Kit.ok(clean, name .. ": the cut corners are left alone" .. (inverse == 1 and " at night" or ""))
             bb:free()
+        end
+    end
+
+    -- the drawn shape, its press and its shadow cover exactly the same pixels,
+    -- the edge of the diagonals included, by day and at night
+    local Outline = require("cyberui/ui/outline")
+    local W2, H2, M = 90, 60, 4   -- (with a margin, so painting outside the box shows too)
+    local function each(fn)
+        for py = 0, H2 + 2 * M - 1 do for px = 0, W2 + 2 * M - 1 do fn(px, py, py * 1000 + px) end end
+    end
+    local function level(bb, px, py) return bb:getPixel(px, py):getColor8().a end
+    local function canvas(inverse)
+        local bb = BB.new(W2 + 2 * M, H2 + 2 * M, BB.TYPE_BB8)
+        bb:fill(BB.Color8(0x99))
+        bb:setInverse(inverse)
+        return bb, level(bb, 0, 0)
+    end
+    for _i, role in ipairs({ "action", "back", "card", "tile", "frame", "frame_small", "square" }) do
+        local cut, corners = Outline.of(role)
+        local stroke = Theme.get().size.stroke
+        for _j, inverse in ipairs({ 0, 1 }) do
+            local when = role .. (inverse == 1 and " at night" or "")
+            local shape, ground = canvas(inverse)
+            Paint.chamferBox(shape, M, M, W2, H2, cut, corners, stroke, BB.Color8(0x40), BB.Color8(0x10))
+            local line = canvas(inverse)
+            Paint.chamferFrame(line, M, M, W2, H2, cut, corners, stroke, BB.Color8(0x10))
+            local shadow = canvas(inverse)
+            Paint.chamfer(shadow, M, M, W2, H2, cut, corners, BB.Color8(0x10))
+            local pressed, before = shape:copy(), {}
+            pressed:setInverse(inverse)
+            each(function(px, py, k) before[k] = level(pressed, px, py) end)
+            Paint.chamferInvert(pressed, M, M, W2, H2, cut, corners)
+            local press_off, shadow_off, line_off, size = 0, 0, 0, 0
+            each(function(px, py, k)
+                local drawn = level(shape, px, py) ~= ground
+                if drawn then size = size + 1 end
+                if (level(pressed, px, py) ~= before[k]) ~= drawn then press_off = press_off + 1 end
+                if drawn and level(pressed, px, py) ~= 0xFF - before[k] then press_off = press_off + 1 end
+                if (level(shadow, px, py) ~= ground) ~= drawn then shadow_off = shadow_off + 1 end
+                if level(line, px, py) ~= ground and level(shadow, px, py) == ground then line_off = line_off + 1 end
+            end)
+            Kit.ok(size == W2 * H2 - #corners * cut * (cut + 1) / 2, when .. ": the shape is the box without its corners")
+            Kit.ok(press_off == 0, when .. ": a press inverts the whole shape and nothing else, off by " .. press_off)
+            Kit.ok(shadow_off == 0, when .. ": the shadow has the same shape, off by " .. shadow_off)
+            Kit.ok(line_off == 0, when .. ": the line stays inside the shape, off by " .. line_off)
+            shape:free(); line:free(); shadow:free(); pressed:free()
         end
     end
 end
