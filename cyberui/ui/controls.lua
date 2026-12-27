@@ -28,7 +28,9 @@ function Toggle:on_tap()
     if self.on_change then self.on_change(self.on) end
 end
 
--- An outlined track with a filled knob on the side of the state.
+-- An outlined track with a filled knob on the side of the state. Where the
+-- accent cannot tell on from off (no colour), the knob of one that is off is
+-- only an outline.
 function Toggle:draw(bb, x, y)
     local th = Theme.get()
     local t = th.size.stroke
@@ -37,10 +39,12 @@ function Toggle:draw(bb, x, y)
     local kw = math.floor(self.w / 2) - inset
     local kh = self.h - 2 * inset
     local kx = self.on and (x + self.w - inset - kw) or (x + inset)
-    Paint.fill(bb, kx, y + inset, kw, kh, self.on and th.c.accent or th.c.ink)
+    local hollow = not self.on and not th.colour
+    if hollow then Paint.frame(bb, kx, y + inset, kw, kh, th.size.hair, th.c.ink)
+    else Paint.fill(bb, kx, y + inset, kw, kh, self.on and th.c.accent or th.c.ink) end
     local s = self.on and _("ON") or _("OFF")
     s = Text.fit("micro", s)
-    local color = self.on and th.c.on_accent or th.c.on_ink
+    local color = self.on and th.c.on_accent or hollow and th.c.ink or th.c.on_ink
     Text.draw(bb, kx + math.floor((kw - Text.width("micro", s)) / 2),
         y + inset + math.floor((kh - Text.height("micro")) / 2), "micro", s, color)
 end

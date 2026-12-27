@@ -11,7 +11,7 @@ The full list, with every setting. The [README](../README.md) has the short vers
 | **Active file** | The book you are reading, with its cover, progress and Resume. Tap a recent book to bring it here; open it from the panel. |
 | **Back from a book** | Home shows at once and the book stays open underneath, so coming home and resuming the same book are instant (System, Speed, on by default); KOReader closes it later. KOReader's own Home action takes the same way while CyberUI is your home, and the "CyberUI home" action goes on any gesture. |
 | **Banner** | A set line, a greeting with your handle, a random highlight from your books, the device's status or your own words, with a top line of its own. Hold it to change it. |
-| **Status bar** | Your tag, then up to six readouts in the order you choose: clock, date, battery, Wi-Fi, frontlight, processor, memory, storage, book progress, uptime. |
+| **Status bar** | Your tag, then the readouts you choose in your order: clock, date, battery, Wi-Fi and its signal, IP address, SSH server, WireGuard, frontlight and its warmth, processor, memory, storage, book progress, daily goal, uptime, device name. Four layouts: Legacy (up to six), Compact, HUD and Terminal (as many as fit; the rest are counted). "SSH server" means something listens on an SSH port (22, 2222 or KOReader's own), "WireGuard" that the tunnel's interface is on; neither checks the other side. |
 | **Progress** | Segments, an ASCII bar, a heartbeat trace, a scan line or an equalizer, each marking exactly where you are. Hold the bar to switch. |
 | **Diagnostics** | Battery and drain, processor and memory, storage, Wi-Fi, screen and light, uptime and the device at a glance, behind the SYS button. |
 
@@ -47,7 +47,7 @@ The full list, with every setting. The [README](../README.md) has the short vers
 
 | | |
 |---|---|
-| **Colour schemes** | Mono, Graphite, Neon, Synthwave, Bloodline, Terminal and Amber, or your own two colours, each in light and dark and following KOReader's night mode. Greyscale screens get the grey ones. |
+| **Colour schemes** | Mono, Graphite, Neon, Synthwave, Bloodline, Terminal and Amber, or your own two colours, each in light and dark and following KOReader's night mode. Greyscale screens get the grey ones; a colour scheme used there has its greys set apart so every part stays readable. |
 | **Fonts** | Fourteen sets, from Oxanium (the default) and Orbitron to the VT323 terminal and Press Start 2P arcade, or any font installed on your reader, with a text size of your own. |
 | **ASCII covers** | Covers drawn as character art, in colour on colour screens, in Braille, Classic, Detailed, Blocks, Binary, Hex, Glitch or your book's own title. Image covers and title cards too, in four sizes; shown whole, cropped to fill the frame, or stretched to it. |
 | **ASCII sleep screen** | KOReader's sleep screen redrawn in ASCII: book covers by default, or custom images, or everything. Transparent pictures let your book or home show through, and KOReader's message stays crisp. |

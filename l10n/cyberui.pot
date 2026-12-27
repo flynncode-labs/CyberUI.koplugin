@@ -936,7 +936,7 @@ msgstr ""
 msgid "Nothing to show here yet."
 msgstr ""
 
-#: cyberui/menu.lua cyberui/screens/launcher.lua cyberui/screens/settings.lua
+#: cyberui/menu.lua cyberui/screens/launcher.lua cyberui/screens/settings.lua cyberui/screens/topbar.lua
 msgid "PAGE"
 msgstr ""
 
@@ -1252,11 +1252,11 @@ msgstr ""
 msgid "WI-FI"
 msgstr ""
 
-#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua
+#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua cyberui/ui/statusbar.lua
 msgid "ON"
 msgstr ""
 
-#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua
+#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua cyberui/ui/statusbar.lua
 msgid "OFF"
 msgstr ""
 
@@ -2634,7 +2634,7 @@ msgstr ""
 msgid "Cover size in the recent list on home"
 msgstr ""
 
-#: cyberui/screens/settings.lua
+#: cyberui/screens/settings.lua cyberui/ui/statusbar.lua
 msgid "Daily goal"
 msgstr ""
 
@@ -2927,6 +2927,14 @@ msgid "NO SIGNAL"
 msgstr ""
 
 #: cyberui/screens/topbar.lua
+msgid "NO ROOM // %s"
+msgstr ""
+
+#: cyberui/screens/topbar.lua
+msgid "LAYOUT"
+msgstr ""
+
+#: cyberui/screens/topbar.lua
 msgid "Tag"
 msgstr ""
 
@@ -2936,6 +2944,10 @@ msgstr ""
 
 #: cyberui/screens/topbar.lua
 msgid "SHOWN %d/%d"
+msgstr ""
+
+#: cyberui/screens/topbar.lua
+msgid "The bar is full: the last readouts wait until there is room. Move up the ones you need."
 msgstr ""
 
 #: cyberui/screens/topbar.lua
@@ -3821,6 +3833,22 @@ msgid "RECOVERED"
 msgstr ""
 
 #: cyberui/ui/statusbar.lua
+msgid "Legacy"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "Compact"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "HUD"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "Terminal"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
 msgid "Clock"
 msgstr ""
 
@@ -3858,6 +3886,38 @@ msgstr ""
 
 #: cyberui/ui/statusbar.lua
 msgid "Uptime"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "Wi-Fi signal"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "IP address"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "SSH server"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "WireGuard"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "DOWN"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "UP"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "Frontlight warmth"
+msgstr ""
+
+#: cyberui/ui/statusbar.lua
+msgid "Device name"
 msgstr ""
 
 #: cyberui/ui/twinswitch.lua

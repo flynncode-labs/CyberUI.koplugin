@@ -1662,6 +1662,252 @@ do
     DeviceInfo.clock = clock
 end
 
+-- what the device says about its network, from the system's files: a state that
+-- cannot be read is not the same as one that is off
+do
+    local Netstate = require("cyberui/data/netstate")
+    local lfs = require("libs/libkoreader-lfs")
+    local root = (os.getenv("TMPDIR") or "/tmp") .. "/cyberui-netstate"
+    os.execute("rm -rf '" .. root .. "'")
+    local function put(path, text)
+        os.execute("mkdir -p '" .. (root .. path):match("^(.*)/") .. "'")
+        local f = assert(io.open(root .. path, "w"))
+        f:write(text)
+        f:close()
+    end
+    -- /proc/net/tcp with one line per { address, port, state }
+    local function sockets(path, list)
+        local t = { "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode" }
+        for i, s in ipairs(list) do
+            t[#t + 1] = string.format("%4d: %s:%04X 00000000:0000 %s 00000000:00000000 00:00000000 00000000     0        0 24079 1", i - 1, s[1], s[2], s[3])
+        end
+        put(path, table.concat(t, "\n") .. "\n")
+    end
+    local ANY, ANY6 = "00000000", string.rep("0", 32)
+    Netstate.ROOT = root
+    Netstate.forget()
+    Kit.ok(Netstate.ssh() == nil and Netstate.vpn() == nil and Netstate.hostname() == nil and Netstate.signal() == nil,
+        "without the system's files nothing is known, and nothing is called off")
+    sockets("/proc/net/tcp", { { ANY, 5900, "0A" }, { "1700000A", 22, "01" }, { "0100007F", 22, "0A" } })
+    Kit.ok(Netstate.ssh() == false, "a connection or a server for the device alone is no SSH server")
+    sockets("/proc/net/tcp6", { { ANY6, 22, "0A" } })
+    Kit.ok(Netstate.ssh() == 22, "a listener on IPv6 is found, whoever started it")
+    sockets("/proc/net/tcp6", {})
+    sockets("/proc/net/tcp", { { ANY, 8022, "0A" } })
+    G_reader_settings:saveSetting("SSH_port", "8022")
+    Kit.ok(Netstate.ssh() == 8022, "KOReader's own SSH port counts too")
+    G_reader_settings:delSetting("SSH_port")
+
+    -- a file that is there but cannot be read may hide a server
+    local function readable(path, yes)
+        os.execute("chmod " .. (yes and "644" or "000") .. " '" .. root .. path .. "'")
+    end
+    sockets("/proc/net/tcp", {})
+    Kit.ok(Netstate.ssh() == false, "both tables empty: no server")
+    readable("/proc/net/tcp6", false)
+    Kit.ok(Netstate.ssh() == nil, "one table that cannot be read: not known, not off")
+    sockets("/proc/net/tcp", { { ANY, 22, "0A" } })
+    Kit.ok(Netstate.ssh() == 22, "a server found in the other one still counts")
+    readable("/proc/net/tcp6", true)
+    put("/proc/net/tcp6", "")
+    sockets("/proc/net/tcp", {})
+    Kit.ok(Netstate.ssh() == nil, "nor does an empty file say there is none")
+    os.remove(root .. "/proc/net/tcp6")
+    Kit.ok(Netstate.ssh() == false, "without IPv6 the other table is enough")
+
+    lfs.mkdir(root .. "/sys")
+    put("/sys/class/net/wlan0/uevent", "DEVTYPE=wlan\nINTERFACE=wlan0\n")
+    put("/sys/class/net/wlan0/flags", "0x1003\n")
+    Kit.ok(Netstate.vpn() == "off", "no tunnel is off")
+    put("/sys/class/net/home/uevent", "DEVTYPE=wireguard\nINTERFACE=home\n")
+    put("/sys/class/net/home/flags", "0x90\n")
+    Kit.ok(Netstate.vpn() == "down", "a tunnel that is switched off is down")
+    put("/sys/class/net/home/flags", "0x91\n")
+    Kit.ok(Netstate.vpn() == "up", "and up when switched on, whatever its name")
+    put("/sys/class/net/wg1/uevent", "INTERFACE=wg1\n")
+    put("/sys/class/net/wg1/flags", "0x90\n")
+    for _i, bad in ipairs({ "", "nonsense\n", "0x91 nonsense\n" }) do
+        put("/sys/class/net/wg1/flags", bad)
+        Kit.ok(Netstate.vpn() == "up", "a tunnel that is up decides, whatever another says")
+        put("/sys/class/net/home/flags", "0x90\n")
+        Kit.ok(Netstate.vpn() == nil, "a tunnel whose flags say nothing is not known, not down")
+        put("/sys/class/net/home/flags", "0x91\n")
+    end
+    put("/sys/class/net/home/flags", "0x90\n")
+    readable("/sys/class/net/wg1/flags", false)
+    Kit.ok(Netstate.vpn() == nil, "nor is one whose flags cannot be read")
+    readable("/sys/class/net/wg1/flags", true)
+    put("/sys/class/net/wg1/flags", "0x90\n")
+    Kit.ok(Netstate.vpn() == "down", "both switched off: down")
+    local dir = lfs.dir
+    lfs.dir = function() error("cannot open") end
+    local fine, answer = pcall(Netstate.vpn)
+    lfs.dir = dir
+    Kit.ok(fine and answer == nil, "a directory that cannot be listed is not known either")
+
+    put("/proc/sys/kernel/hostname", "apollo\n")
+    Kit.ok(Netstate.hostname() == "apollo", "the device's name")
+    put("/proc/net/wireless", "Inter-| sta-|\n face | tus |\n wlan0: 0000   70.  -40.  -256        0\n")
+    Netstate.forget()
+    Kit.ok(Netstate.signal() == 100, "a strong signal")
+    put("/proc/net/wireless", "Inter-| sta-|\n face | tus |\n wlan0: 0000   20.  -80.  -256        0\n")
+    Kit.ok(Netstate.signal() == 100, "the signal is kept for a while")
+    Netstate.forget()
+    Kit.ok(Netstate.signal() == 40, "a weak signal")
+    Kit.ok(Netstate.fraction("4/5") == 80 and Netstate.fraction("0/0") == nil and Netstate.fraction(nil) == nil, "Kindle's own signal scale")
+    Kit.ok(Netstate.ip("lo0") == "127.0.0.1" or Netstate.ip("lo") == "127.0.0.1", "an interface's address")
+    Kit.ok(Netstate.ip("nosuch0") == nil, "an interface that is not there has none")
+    -- a Kindle whose message service refuses the call
+    local Device = require("device")
+    local kindle, lipc = Device.isKindle, package.loaded["liblipclua"]
+    Device.isKindle = function() return true end
+    package.loaded["liblipclua"] = { init = function() error("no lipc") end }
+    os.remove(root .. "/proc/net/wireless")
+    Netstate.forget()
+    fine, answer = pcall(Netstate.signal)
+    Kit.ok(fine and answer == nil, "a Kindle service that fails leaves the signal unknown")
+    Device.isKindle, package.loaded["liblipclua"] = kindle, lipc
+    Netstate.ROOT = ""
+    Netstate.forget()
+end
+
+-- the top bar's layouts: the same readouts in each, whatever is on and however
+-- long the names, nothing overlaps or passes the edge
+do
+    local W = Kit.Screen:getWidth()
+    local StatusBar = require("cyberui/ui/statusbar")
+    local Netstate = require("cyberui/data/netstate")
+    local DeviceInfo = require("cyberui/data/device")
+    local value, hostname, clock = {}, Netstate.hostname, DeviceInfo.clock
+    for _i, it in ipairs(StatusBar.ITEMS) do
+        value[it.id] = it.value
+        local text = it.id == "host" and "a-very-long-name-for-one-small-reader.example" or it.id == "wifi" and require("cyberui/gettext")("ON") or "100%"
+        it.value = function() return text, 1 end
+    end
+    local all = {}
+    for _i, it in ipairs(StatusBar.ITEMS) do all[#all + 1] = it.id end
+    local bb = Kit.canvas()
+    for _i, l in ipairs(StatusBar.LAYOUTS) do
+        for _j, tag in ipairs({ "A", "a-very-long-tag-for-the-top-bar-of-a-reader" }) do
+            for n = 0, #all do
+                Settings.set("topbar_tag", tag)
+                Settings.set("topbar", { unpack(all, 1, n) })
+                for _k, w in ipairs({ W, math.floor(W * 0.9) }) do
+                    local bar = StatusBar.build(l.id)
+                    bar:layout(w)
+                    bar:paint(bb, 0, 0)
+                    local x, good, shown, hidden = bar.tag_w, true, 0, 0
+                    for _p, p in ipairs(bar.places) do
+                        good = good and p.x >= x and p.x + p.w <= w
+                        x = p.x + p.w
+                        if not p.more then shown = shown + 1 end
+                    end
+                    for _id in pairs(bar.hidden) do hidden = hidden + 1 end
+                    local last = bar.places[#bar.places]
+                    local where = string.format("%s, %d readouts at %d, tag of %d", l.id, n, w, #tag)
+                    Kit.ok(good, where .. ": inside the bar, side by side")
+                    Kit.ok(shown + hidden == n, where .. ": every readout is shown or known to be hidden")
+                    if l.id ~= "legacy" then Kit.ok((hidden > 0) == (last ~= nil and last.more == true), where .. ": what is hidden is counted") end
+                end
+            end
+        end
+    end
+    bb:free()
+
+    -- a readout without a value takes no room; the live ones alone are read again
+    Settings.set("topbar_tag", "Deck")
+    Settings.set("topbar", { "clock", "warmth", "cpu", "signal", "battery" })
+    local now, load_, sig = "12:00", "10%", "80%"
+    StatusBar.item("clock").value = function() return now end
+    StatusBar.item("warmth").value = function() return nil end
+    StatusBar.item("cpu").value = function() return load_ end
+    StatusBar.item("signal").value = function() return sig, 0.8 end
+    local bar = StatusBar.build("compact")
+    bar:layout(W)
+    Kit.ok(#bar.places == 4 and not bar.hidden.warmth, "a readout the device does not have leaves no gap")
+    load_, sig = "90%", "60%"
+    Kit.ok(not StatusBar.tick(bar), "the processor and the signal cause no refresh")
+    sig = nil
+    Kit.ok(StatusBar.tick(bar) and #bar.places == 3, "a signal that is gone does")
+    now = "12:01"
+    Kit.ok(StatusBar.tick(bar) and bar.places[1].text == "12:01", "so does the clock")
+
+    -- a readout there is no room for: a refresh only when the bar looks different
+    local port = "22"
+    StatusBar.item("ssh").value = function() return port end
+    Settings.set("topbar", { "clock", "battery", "cpu", "mem", "disk", "light", "ssh" })
+    bar = StatusBar.build("legacy")
+    bar:layout(W)
+    port = "2222"
+    Kit.ok(bar.hidden.ssh and not StatusBar.tick(bar), "legacy: the seventh readout causes no refresh")
+    now = "12:02"
+    Kit.ok(StatusBar.tick(bar), "legacy: one that is shown does")
+    Settings.set("topbar", { "clock", "ssh" })
+    port = string.rep("8", 12)
+    bar = StatusBar.build("compact")
+    bar:layout(W)
+    local narrow = bar.places[2].x + bar.places[2].w - 1   -- one pixel short of both
+    while #bar.places == 2 and not bar.places[2].more do bar:layout(narrow); narrow = narrow - 1 end
+    port = string.rep("9", 12)
+    Kit.ok(bar.hidden.ssh and not StatusBar.tick(bar), "compact: a hidden readout that still does not fit causes no refresh")
+    port = "1"
+    Kit.ok(StatusBar.tick(bar) and not bar.hidden.ssh and bar.places[2].text:find("1", 1, true), "compact: one that fits now does")
+
+    Netstate.hostname = function() return "Apollo" end
+    local function prompt(tag)
+        Settings.set("topbar_tag", tag)
+        local b = StatusBar.build("terminal")
+        b:layout(W)
+        return b.tag_text
+    end
+    Kit.ok(prompt("Deck") == "deck:~#" and prompt("") == "apollo:~#" and prompt("me@Deck $") == "me@Deck $", "the terminal's prompt")
+    Kit.ok(prompt(string.rep("long", 20)):sub(-3) == ":~#", "a long one keeps its end")
+    Settings.set("topbar_layout", "nonsense")
+    Kit.ok(StatusBar.mode() == "legacy", "an unknown layout is the old one")
+
+    for id, fn in pairs(value) do StatusBar.item(id).value = fn end
+    Netstate.hostname, DeviceInfo.clock = hostname, clock
+    Settings.set("topbar", nil); Settings.set("topbar_tag", nil); Settings.set("topbar_layout", nil)
+end
+
+-- colour schemes on a screen without colour: every role stays apart from the
+-- next in light and dark, and the scheme and the reader's colours are not touched
+do
+    local Color = require("cyberui/theme/color")
+    local Custom = require("cyberui/themes/custom")
+    local Eink = require("cyberui/theme/eink")
+    local Registry = require("cyberui/theme/registry")
+    local real, scheme, mode = Kit.Screen.isColorEnabled, Settings.get("scheme"), Settings.get("mode")
+    Kit.Screen.isColorEnabled = function() return false end
+    local function check(name, s)
+        for _i, m in ipairs({ "light", "dark" }) do
+            local before = s[m].accent
+            local c = Theme.seen(s, s[m])
+            local function ratio(a, b) return Color.contrast(c[a], c[b]) end
+            local where = name .. " " .. m .. " in greys: "
+            Kit.ok(ratio("ink", "bg") >= Eink.INK, where .. "text")
+            Kit.ok(ratio("muted", "bg") >= Eink.MUTED and ratio("muted", "ink") >= Eink.APART, where .. "quiet text, quieter than text")
+            -- (text is written in the accent; the second one only fills shapes)
+            Kit.ok(ratio("accent", "bg") >= 4.5 and ratio("accent2", "bg") >= 4, where .. "accents")
+            Kit.ok(ratio("line", "bg") >= 1.75 and ratio("soft", "bg") >= 1.29 and ratio("line", "soft") > 1.1, where .. "dividers and soft buttons")
+            Kit.ok(s[m].accent == before, where .. "the scheme is as it was")
+        end
+    end
+    for _i, id in ipairs(Registry.SCHEMES) do check(id, Registry.scheme(id)) end
+    for _i, hex in ipairs(Custom.PRESETS) do check("custom " .. hex, Custom.build(hex, hex)) end
+    Settings.set("scheme", "mono")
+    local n = #Registry.schemeList()
+    Settings.set("scheme", "amber")
+    Kit.ok(#Registry.schemeList() == n + 1, "a colour scheme in use is in the list without colour too")
+    Kit.Screen.isColorEnabled = real
+    local amber = Registry.scheme("amber")
+    if real(Kit.Screen) then
+        Kit.ok(Color.hex(Theme.seen(amber, amber.light).accent) == amber.light.accent, "with colour a scheme is shown as it is")
+    end
+    Settings.set("scheme", scheme); Settings.set("mode", mode)
+    Theme.refresh()
+end
+
 -- compiled copies of modules: made at the first load, used while the source
 -- stays as it was, made again when it changes (last here: the loader stays in)
 do

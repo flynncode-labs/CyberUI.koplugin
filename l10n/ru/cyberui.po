@@ -946,7 +946,7 @@ msgstr "КОСНИТЕСЬ ПУНКТА, ЧТОБЫ ВЫБРАТЬ ЕГО. УД�
 msgid "Nothing to show here yet."
 msgstr "Здесь пока нечего показывать."
 
-#: cyberui/menu.lua cyberui/screens/launcher.lua cyberui/screens/settings.lua
+#: cyberui/menu.lua cyberui/screens/launcher.lua cyberui/screens/settings.lua cyberui/screens/topbar.lua
 msgid "PAGE"
 msgstr "СТРАНИЦА"
 
@@ -1264,11 +1264,11 @@ msgstr "АДРЕС"
 msgid "WI-FI"
 msgstr "WI-FI"
 
-#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua
+#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua cyberui/ui/statusbar.lua
 msgid "ON"
 msgstr "ВКЛ"
 
-#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua
+#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua cyberui/ui/statusbar.lua
 msgid "OFF"
 msgstr "ВЫКЛ"
 
@@ -2662,7 +2662,7 @@ msgstr "Недавние обложки"
 msgid "Cover size in the recent list on home"
 msgstr "Размер обложек в списке недавних на главном экране"
 
-#: cyberui/screens/settings.lua
+#: cyberui/screens/settings.lua cyberui/ui/statusbar.lua
 msgid "Daily goal"
 msgstr "Дневная цель"
 
@@ -2959,6 +2959,14 @@ msgid "NO SIGNAL"
 msgstr "НЕТ СИГНАЛА"
 
 #: cyberui/screens/topbar.lua
+msgid "NO ROOM // %s"
+msgstr "НЕТ МЕСТА // %s"
+
+#: cyberui/screens/topbar.lua
+msgid "LAYOUT"
+msgstr "ВИД"
+
+#: cyberui/screens/topbar.lua
 msgid "Tag"
 msgstr "Метка"
 
@@ -2969,6 +2977,10 @@ msgstr "Метка верхней панели"
 #: cyberui/screens/topbar.lua
 msgid "SHOWN %d/%d"
 msgstr "ПОКАЗАНО %d/%d"
+
+#: cyberui/screens/topbar.lua
+msgid "The bar is full: the last readouts wait until there is room. Move up the ones you need."
+msgstr "Панель заполнена: последние показатели ждут, пока появится место. Поднимите выше те, что нужны."
 
 #: cyberui/screens/topbar.lua
 msgid "AVAILABLE"
@@ -3860,6 +3872,22 @@ msgid "RECOVERED"
 msgstr "ВОССТАНОВЛЕНО"
 
 #: cyberui/ui/statusbar.lua
+msgid "Legacy"
+msgstr "Классический"
+
+#: cyberui/ui/statusbar.lua
+msgid "Compact"
+msgstr "Компактный"
+
+#: cyberui/ui/statusbar.lua
+msgid "HUD"
+msgstr "HUD"
+
+#: cyberui/ui/statusbar.lua
+msgid "Terminal"
+msgstr "Терминал"
+
+#: cyberui/ui/statusbar.lua
 msgid "Clock"
 msgstr "Часы"
 
@@ -3898,6 +3926,38 @@ msgstr "Хранилище"
 #: cyberui/ui/statusbar.lua
 msgid "Uptime"
 msgstr "Время работы"
+
+#: cyberui/ui/statusbar.lua
+msgid "Wi-Fi signal"
+msgstr "Сигнал Wi-Fi"
+
+#: cyberui/ui/statusbar.lua
+msgid "IP address"
+msgstr "IP-адрес"
+
+#: cyberui/ui/statusbar.lua
+msgid "SSH server"
+msgstr "SSH-сервер"
+
+#: cyberui/ui/statusbar.lua
+msgid "WireGuard"
+msgstr "WireGuard"
+
+#: cyberui/ui/statusbar.lua
+msgid "DOWN"
+msgstr "НЕАКТИВЕН"
+
+#: cyberui/ui/statusbar.lua
+msgid "UP"
+msgstr "АКТИВЕН"
+
+#: cyberui/ui/statusbar.lua
+msgid "Frontlight warmth"
+msgstr "Теплота подсветки"
+
+#: cyberui/ui/statusbar.lua
+msgid "Device name"
+msgstr "Имя устройства"
 
 #: cyberui/ui/twinswitch.lua
 msgid "%s is not installed yet. Tap to get it."

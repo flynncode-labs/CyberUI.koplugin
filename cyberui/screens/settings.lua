@@ -70,7 +70,7 @@ function SettingsScreen:look()
     local schemes = {}
     for _i, s in ipairs(Registry.schemeList()) do
         local data = Registry.scheme(s.id)
-        local pal = dark and data.dark or data.light
+        local pal = Theme.seen(data, dark and data.dark or data.light)
         schemes[#schemes + 1] = Button:new({ label = s.name, align = "left", variant = s.id == scheme and "chip_on" or "chip",
             grow = true, on_tap = function() Theme.set("scheme", s.id) end })
         schemes[#schemes + 1] = Swatch:new({ colors = { pal.bg, pal.ink, pal.accent, pal.accent2 }, width = Theme.px(96) })
