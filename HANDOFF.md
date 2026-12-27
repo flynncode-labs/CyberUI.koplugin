@@ -40,7 +40,7 @@ Snímky v `docs/issue-10/`: `before.png`, `after.png`, `edge-cases.png`. Spušt�
 
 ## Navazující oprava: invertovaný avatar na e-inku
 
-**Stav:** hotovo ve větvi `claude/avatar-inverze`, čeká na Flynnovo rozhodnutí o sloučení a nasazení. Na Apollu nevyzkoušeno.
+**Stav:** na pokyn Flynna sloučeno do `main` přes PR #13 a nasazeno na Apollu (27. 12. 2026), součty všech 325 souborů sedí. Felix to nekontroloval. Chování na skutečném e-inku zatím nikdo nevyzkoušel.
 
 - Flynn na Apollu zjistil, že po klepnutí na avatar a zavření karty zůstane avatar invertovaný. Na screenshotu to vidět není, protože paměť displeje je správně.
 - Příčina (už z 1.6.1): stisk prvek na panelu invertuje, ale otevření dialogu pak obnovilo jen plochu dialogu. Týkalo se to každého prvku, který otevře dialog jinde na obrazovce.
@@ -52,5 +52,5 @@ Snímky v `docs/issue-10/`: `before.png`, `after.png`, `edge-cases.png`. Spušt�
 
 - Issues #1 až #4 a oprava avataru (PR #9) jsou v `main` i na Apollu; podrobnosti v historii tohoto souboru.
 - PR #11: aktualizace se nabízejí jen z `flynncode-labs/CyberUI.koplugin`, kde zatím žádné vydání není. Vydání musí mít tag vyšší než `v1.6.1`, stejnou verzi v `cyberui/version.lua` a přiložený zip z `tools/build-release.sh`. Verze z původního repa je potřeba převzít ručně.
-- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
+- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení; stav před PR #13 v `a1315b5-avatar-inverze`: `app.lua` a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
 - U #4 zůstal neověřený zapnutý WireGuard a vypnutý `apollo-ssh`.
