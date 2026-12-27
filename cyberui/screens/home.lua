@@ -169,7 +169,7 @@ local function recentList(home, shown, shard)
         make = function(i, height, f)
             local item = books[i]
             local p = item.path
-            return ListRow.build({ path = p, title = Books.info(p).title, meta = Books.badge(p) .. " // " .. Format.ago(item.time),
+            return ListRow.build({ path = p, title = Books.info(p).title, meta = Books.statusText(p) .. " // " .. Format.ago(item.time),
                 height = height, thumb_w = math.floor(thumb_w * f), thumb_h = math.floor(thumb_h * f),
                 on_tap = function() home.picked = p; App.update() end,
                 on_hold = function() require("cyberui/actions").details(p) end })

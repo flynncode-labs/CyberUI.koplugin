@@ -8,6 +8,7 @@ local Actions = require("cyberui/actions")
 local App = require("cyberui/app")
 local Ascii = require("cyberui/gfx/ascii")
 local Banner = require("cyberui/data/banner")
+local Books = require("cyberui/data/books")
 local Button = require("cyberui/ui/button")
 local Controls = require("cyberui/ui/controls")
 local Cover = require("cyberui/ui/cover")
@@ -106,8 +107,8 @@ function SettingsScreen:look()
     return kids
 end
 
--- The Covers section: style, character set, fit, size in the library and the
--- sleep screen.
+-- The Covers section: style, character set, fit, size and badges in the
+-- library, and the sleep screen.
 function SettingsScreen:covers()
     local set = Ascii.set()
     local kids = {
@@ -127,6 +128,9 @@ function SettingsScreen:covers()
         Label:new({ text = _("SIZE IN THE LIBRARY"), kind = "label" }),
         Controls.Segmented({ options = { { "S", "s" }, { "M", "m" }, { "L", "l" }, { "XL", "xl" } },
             value = Settings.get("cover_size", "m"), kind = "label", on_change = function(v) save("cover_size", v) end }),
+        Label:new({ text = _("BOOK BADGES"), kind = "label" }),
+        Controls.Segmented({ options = { { _("Off"), "off" }, { _("Started and done"), "started" }, { _("All, with unread"), "all" } },
+            value = Books.marks(), kind = "label", on_change = function(v) save("book_badges", v) end }),
         row(_("Author under titles"), _("In the library's grid; a page may hold fewer books"),
             Controls.Toggle:new({ on = Settings.get("library_author", false), on_change = function(on) save("library_author", on) end })),
         Label:new({ text = _("ASCII SLEEP SCREEN"), kind = "label" }),

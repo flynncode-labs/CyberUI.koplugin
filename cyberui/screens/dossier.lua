@@ -29,7 +29,7 @@ local _ = require("cyberui/gettext")
 local Dossier = Screen:extend()
 
 -- Reading status as the dossier names it.
-local STATUS = { new = _("NEW"), reading = _("READING"), complete = _("DONE"), abandoned = _("ON HOLD") }
+local STATUS = { new = _("UNREAD"), reading = _("READING"), complete = _("DONE"), abandoned = _("ON HOLD") }
 
 -- Swipe up and down to page through a long synopsis.
 function Dossier:onSwipe(dir)

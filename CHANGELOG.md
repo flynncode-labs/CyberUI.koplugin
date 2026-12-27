@@ -11,12 +11,15 @@ versions marked *Prerelease* are test builds.
 ### Added
 
 - **Authors in the library's grid.** System, Covers, Author under titles; off by default.
+- **Book badges**, in System, Covers: Off, Started and done (the default), or All, with unread.
 - **Covers that fill their frame without distortion.** System, Covers, Fit in the frame: Whole cover, Fill and crop, or Stretch. Your Stretch covers choice is kept, and a book's own page always shows the whole cover unless you stretch it.
 
 ### Changed
 
 - **More room for books in the library.** The breadcrumbs show only inside folders, so the filters move up at the top of the library. On a narrow screen or with large text the filters shrink and wrap instead of running off the edge.
 - **Book and folder names take up to two lines** in the library's grid.
+- **Progress sits on the cover.** A started book carries a small bar with the percentage along its cover's bottom edge, instead of a line under every title. Books you have not started have clean covers.
+- **Unread books say UNREAD, not NEW**, on home, in a book's details and in the All, with unread badges.
 
 ### Fixed
 

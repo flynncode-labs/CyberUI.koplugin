@@ -331,12 +331,12 @@ function Library:cell(item, w, h, as_list)
     if as_list then
         local info = Books.info(p)
         return ListRow.build({ path = p, title = info.title, meta = info.author,
-            value = self.selecting and (on and _("[X]") or _("[ ]")) or Books.badge(p),
+            value = self.selecting and (on and _("[X]") or _("[ ]")) or Books.mark(p),
             value_color = on and "accent" or nil, height = h, on_tap = open, on_hold = hold })
     end
     local o = tileText()
     o.on_tap, o.on_hold = open, hold
-    if self.selecting then o.badge, o.badge_on = on and _("PICKED") or _("TAP"), on end
+    if self.selecting then o.badge, o.badge_style = on and _("PICKED") or _("TAP"), on and "on" or nil end
     return BookTile.build(p, w, h, o)
 end
 

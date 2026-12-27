@@ -36,7 +36,7 @@ The full list, with every setting. The [README](../README.md) has the short vers
 
 | | |
 |---|---|
-| **Browse** | Folders with breadcrumbs, a grid or a list, sort by recent, title, author or added, and filters for reading, unread and done. Titles take up to two lines in the grid, with the author under them if you like (System, Covers). Folders show as a stack under their first book's cover. |
+| **Browse** | Folders with breadcrumbs, a grid or a list, sort by recent, title, author or added, and filters for reading, unread and done. Titles take up to two lines in the grid, with the author under them if you like (System, Covers). Folders show as a stack under their first book's cover. Started books carry their progress on the cover, finished ones DONE and shelved ones HOLD; badges can be turned off or shown on unread books too. |
 | **Book actions** | Hold a book or folder to open, see details, mark it done, add it to collections, rename, move or delete it. Rename and move keep its reading data, history and collections. |
 | **Trash** | Deleted books and folders wait 30 days and go back exactly where they were. |
 | **Details** | Facts, progress, a synopsis that pages, and highlight, note and bookmark counts. |

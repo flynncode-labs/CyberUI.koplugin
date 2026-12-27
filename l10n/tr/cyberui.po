@@ -473,9 +473,9 @@ msgstr "DOSYA // %s"
 msgid "CYBERDECK // %s // OPERATOR ACCESS"
 msgstr "CYBERDECK // %s // OPERATÖR ERİŞİMİ"
 
-#: cyberui/data/books.lua cyberui/screens/colourpick.lua cyberui/screens/dossier.lua
-msgid "NEW"
-msgstr "YENİ"
+#: cyberui/data/books.lua cyberui/screens/dossier.lua
+msgid "UNREAD"
+msgstr "OKUNMADI"
 
 #: cyberui/data/books.lua cyberui/screens/dossier.lua cyberui/screens/library.lua cyberui/screens/metaedit.lua
 msgid "DONE"
@@ -484,6 +484,10 @@ msgstr "BİTTİ"
 #: cyberui/data/books.lua
 msgid "HOLD"
 msgstr "BEKLE"
+
+#: cyberui/data/books.lua cyberui/screens/dossier.lua
+msgid "READING"
+msgstr "OKUNUYOR"
 
 #: cyberui/data/catalogue.lua
 msgid "Frames"
@@ -1100,6 +1104,10 @@ msgid "IN USE"
 msgstr "KULLANIMDA"
 
 #: cyberui/screens/colourpick.lua
+msgid "NEW"
+msgstr "YENİ"
+
+#: cyberui/screens/colourpick.lua
 msgid "IN GREY"
 msgstr "GRİDE"
 
@@ -1384,10 +1392,6 @@ msgstr "KOReader pencereleri"
 #: cyberui/screens/dialogs.lua
 msgid "SWITCH EACH KIND"
 msgstr "HER TÜR İÇİN ANAHTAR"
-
-#: cyberui/screens/dossier.lua
-msgid "READING"
-msgstr "OKUNUYOR"
 
 #: cyberui/screens/dossier.lua
 msgid "ON HOLD"
@@ -1939,7 +1943,7 @@ msgstr "Şuraya atla"
 msgid "On"
 msgstr "Açık"
 
-#: cyberui/screens/libmenu.lua cyberui/sleep.lua
+#: cyberui/screens/libmenu.lua cyberui/screens/settings.lua cyberui/sleep.lua
 msgid "Off"
 msgstr "Kapalı"
 
@@ -2468,6 +2472,18 @@ msgstr "Ger"
 #: cyberui/screens/settings.lua
 msgid "SIZE IN THE LIBRARY"
 msgstr "KÜTÜPHANEDE BOYUT"
+
+#: cyberui/screens/settings.lua
+msgid "BOOK BADGES"
+msgstr "KİTAP İŞARETLERİ"
+
+#: cyberui/screens/settings.lua
+msgid "Started and done"
+msgstr "Başlanan ve biten"
+
+#: cyberui/screens/settings.lua
+msgid "All, with unread"
+msgstr "Tümü, okunmayanlar dahil"
 
 #: cyberui/screens/settings.lua
 msgid "Author under titles"

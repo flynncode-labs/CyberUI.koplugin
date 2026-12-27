@@ -472,8 +472,8 @@ msgstr ""
 msgid "CYBERDECK // %s // OPERATOR ACCESS"
 msgstr ""
 
-#: cyberui/data/books.lua cyberui/screens/colourpick.lua cyberui/screens/dossier.lua
-msgid "NEW"
+#: cyberui/data/books.lua cyberui/screens/dossier.lua
+msgid "UNREAD"
 msgstr ""
 
 #: cyberui/data/books.lua cyberui/screens/dossier.lua cyberui/screens/library.lua cyberui/screens/metaedit.lua
@@ -482,6 +482,10 @@ msgstr ""
 
 #: cyberui/data/books.lua
 msgid "HOLD"
+msgstr ""
+
+#: cyberui/data/books.lua cyberui/screens/dossier.lua
+msgid "READING"
 msgstr ""
 
 #: cyberui/data/catalogue.lua
@@ -1099,6 +1103,10 @@ msgid "IN USE"
 msgstr ""
 
 #: cyberui/screens/colourpick.lua
+msgid "NEW"
+msgstr ""
+
+#: cyberui/screens/colourpick.lua
 msgid "IN GREY"
 msgstr ""
 
@@ -1382,10 +1390,6 @@ msgstr ""
 
 #: cyberui/screens/dialogs.lua
 msgid "SWITCH EACH KIND"
-msgstr ""
-
-#: cyberui/screens/dossier.lua
-msgid "READING"
 msgstr ""
 
 #: cyberui/screens/dossier.lua
@@ -1938,7 +1942,7 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-#: cyberui/screens/libmenu.lua cyberui/sleep.lua
+#: cyberui/screens/libmenu.lua cyberui/screens/settings.lua cyberui/sleep.lua
 msgid "Off"
 msgstr ""
 
@@ -2466,6 +2470,18 @@ msgstr ""
 
 #: cyberui/screens/settings.lua
 msgid "SIZE IN THE LIBRARY"
+msgstr ""
+
+#: cyberui/screens/settings.lua
+msgid "BOOK BADGES"
+msgstr ""
+
+#: cyberui/screens/settings.lua
+msgid "Started and done"
+msgstr ""
+
+#: cyberui/screens/settings.lua
+msgid "All, with unread"
 msgstr ""
 
 #: cyberui/screens/settings.lua
