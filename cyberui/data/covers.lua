@@ -40,9 +40,11 @@ end
 local FITS = { contain = true, fill = true, stretch = true }
 
 -- The cover fit setting, "contain" when unset. Readers who stretched covers
--- before there was a third way keep that. With `whole` (a book's own page) a
--- cover that would be cropped is shown whole.
+-- before there was a third way keep that. With `whole` true (a book's own page)
+-- a cover that would be cropped is shown whole; with `whole` one of the fits, it
+-- is that one whatever the setting (the active book on home always fills).
 function Covers.fit(whole)
+    if FITS[whole] then return whole end
     local f = Settings.get("cover_fit")
     if not FITS[f] then f = Settings.get("cover_stretch", false) and "stretch" or "contain" end
     return whole and f == "fill" and "contain" or f
@@ -88,8 +90,8 @@ local function keep(key, bb)
     return bb
 end
 
--- The cover of `path` scaled into w x h as the cover fit says (`whole`: never
--- cropped), or nil when there is none.
+-- The cover of `path` scaled into w x h as the cover fit says (`whole`: see
+-- Covers.fit), or nil when there is none.
 function Covers.get(path, w, h, whole)
     local how = Covers.fit(whole)
     local key = path .. "|" .. w .. "|" .. h .. "|" .. how

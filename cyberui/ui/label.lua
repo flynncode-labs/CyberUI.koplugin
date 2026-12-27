@@ -1,5 +1,6 @@
 -- A line or a few wrapped lines of text in a theme text kind and colour role,
--- cut with an ellipsis when it does not fit.
+-- cut with an ellipsis when it does not fit. In a box taller than its text it
+-- sits in the middle, or at the bottom with valign = "bottom".
 
 local Element = require("cyberui/ui/element")
 local Text = require("cyberui/gfx/text")
@@ -42,7 +43,8 @@ end
 function Label:draw(bb, x, y)
     local color = Theme.color(self.color)
     local lh = Text.height(self.kind)
-    local top = y + math.max(0, math.floor((self.h - #self.shown * lh) / 2))
+    local spare = math.max(0, self.h - #self.shown * lh)
+    local top = y + (self.valign == "bottom" and spare or math.floor(spare / 2))
     for i, line in ipairs(self.shown) do
         local lx = x
         if self.align ~= "left" then
