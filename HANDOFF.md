@@ -1,6 +1,6 @@
 # Předání: issue #2, režimy obálek
 
-**Stav:** hotovo ve větvi `claude/cool-chandrasekhar-f6af5d`, čeká na zkoušku na Apollu a Flynnův souhlas se sloučením. Nenasazeno. Issue #1 je v `main` (PR #5), na Apollu ho také zbývá vyzkoušet.
+**Stav:** hotovo, na pokyn Flynna sloučeno do `main` přes PR #6 bez předchozí zkoušky na Apollu a bez Felixova potvrzení druhého kola (opravený nález z prvního). Nasazení a zkouška na Apollu zbývají, stejně jako u issue #1 (PR #5).
 
 ## Změny
 
