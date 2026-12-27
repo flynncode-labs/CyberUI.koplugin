@@ -65,9 +65,15 @@ function App.current()
 end
 
 -- Ask for the window to be painted again, all of it (see App.turnPage for less).
+-- When only `region` is refreshed because of a press that was told not to restore
+-- its button (see Host.press), the button is refreshed too: it may lie outside
+-- the region, and the panel would go on showing it inverted.
 local function dirty(mode, region)
     host.parts = nil
     UIManager:setDirty(host, mode, region)
+    if region and host.pressed and host.repainted and not region:contains(host.pressed) then
+        UIManager:setDirty(host, Theme.isDark() and "flashui" or "ui", host.pressed)
+    end
 end
 
 -- Build the current screen's elements into the window.
