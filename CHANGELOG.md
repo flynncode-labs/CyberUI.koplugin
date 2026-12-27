@@ -24,6 +24,7 @@ versions marked *Prerelease* are test builds.
 - **Progress sits on the cover.** A started book carries a small bar with the percentage along its cover's bottom edge, instead of a line under every title. Books you have not started have clean covers.
 - **Unread books say UNREAD, not NEW**, on home, in a book's details and in the All, with unread badges.
 - **Switches that are off are hollow** on screens without colour, so on and off differ by more than their side.
+- **Updates come from this fork,** flynncode-labs/CyberUI.koplugin, so a release of the original project no longer offers to replace the changes above.
 
 ### Fixed
 

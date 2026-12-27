@@ -93,6 +93,13 @@ local function self_rel(tag, pre, extra)
 end
 local feed = { self_rel("v1.2.0-beta.1", true), self_rel("v1.1.0", false), self_rel("v1.0.0", false),
     self_rel("v9.0.0", false, { draft = true }) }
+-- the project this fork comes from: its releases would replace the fork's changes
+local theirs = self_rel("v9.0.0", false)
+theirs.assets[1].browser_download_url = theirs.assets[1].browser_download_url:gsub("github.com/[^/]+/", "github.com/EmirErtorer/")
+local none = Policy.offers({ theirs }, "1.6.1")
+Kit.ok(Policy.SELF.repo == "flynncode-labs/CyberUI.koplugin" and not none.stable and not none.pre, "only the fork's own releases are offered")
+none = Policy.offers({}, "1.6.1")
+Kit.ok(not none.stable and not none.stable_action and not none.on_pre, "a fork without releases offers nothing")
 local o = Policy.offers(feed, "1.0.0")
 Kit.ok(o.stable.version == "1.1.0" and o.stable_action == "update", "the newest stable release is offered as an update")
 Kit.ok(o.pre and o.pre.version == "1.2.0-beta.1" and o.pre_action == "try", "a newer prerelease is offered to try")
