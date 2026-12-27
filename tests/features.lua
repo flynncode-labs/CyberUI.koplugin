@@ -119,6 +119,15 @@ do
         Kit.ok(Ascii.get("a|fill", full, "x") ~= Ascii.get("a|stretch", full, "x"), name .. ": the art of each fit is kept on its own")
     end
 
+    -- a cover cropped at its sides that needs no scaling is a copy of just that part
+    do
+        Settings.set("cover_fit", "fill")
+        local bb = Covers.file(picture(400, 300), 200, 300)
+        Kit.ok(bb:getWidth() == 200 and bb:getHeight() == 300 and tonumber(bb.stride) == 200 * bb:getBytesPerPixel(), "a cover cropped without scaling keeps only its own part")
+        local sw, sh = square(bb)
+        Kit.ok(sw == 150 and sh == 150 and not dark(bb, 24, 150) and dark(bb, 25, 150), "and it is the middle of the picture")
+    end
+
     -- a filling cover covers the inside of its frame and nothing outside it
     local Theme = require("cyberui/theme")
     local style, night = Settings.get("cover_style"), Theme.nightMode

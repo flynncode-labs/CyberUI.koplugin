@@ -2,6 +2,7 @@
 -- Scaled covers are kept in a small most-recently-used cache so screens repaint
 -- without decoding or scaling again.
 
+local Blitbuffer = require("ffi/blitbuffer")
 local RenderImage = require("ui/renderimage")
 local Books = require("cyberui/data/books")
 local Settings = require("cyberui/settings")
@@ -54,9 +55,15 @@ local function crop(img, w, h)
     local scale = math.max(w / cw, h / ch)
     local pw = math.max(1, math.min(cw, math.floor(w / scale + 0.5)))
     local ph = math.max(1, math.min(ch, math.floor(h / scale + 0.5)))
-    local part = img:viewport(math.floor((cw - pw) / 2), math.floor((ch - ph) / 2), pw, ph)
+    local x, y = math.floor((cw - pw) / 2), math.floor((ch - ph) / 2)
+    local part = img:viewport(x, y, pw, ph)
     local bb = RenderImage:scaleBlitBuffer(part, w, h, false)
-    if bb == part then bb = part:copy() end   -- (already that size: it must outlive img)
+    if bb == part then
+        -- already that size, and it must outlive img (part:copy() would read
+        -- whole rows of img, past its end)
+        bb = Blitbuffer.new(pw, ph, img:getType())
+        bb:blitFrom(img, 0, 0, x, y, pw, ph)
+    end
     img:free()
     return bb
 end
