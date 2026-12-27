@@ -25,6 +25,7 @@ local ShardCard = require("cyberui/ui/shardcard")
 local Shards = require("cyberui/data/shards")
 local Stats = require("cyberui/data/stats")
 local StatusBar = require("cyberui/ui/statusbar")
+local Text = require("cyberui/gfx/text")
 local Theme = require("cyberui/theme")
 local Version = require("cyberui/version")
 local _ = require("cyberui/gettext")
@@ -129,24 +130,30 @@ local function activeFile(cur)
     local who = info.author or ""
     if info.series then who = who .. " // " .. info.series .. (info.series_index and (" #" .. info.series_index) or "") end
     local pages = st.pages and string.format(_("PG %d/%d"), math.floor(st.percent * st.pages + 0.5), st.pages) or ""
-    return Panel:new({ shape = "brackets", label = _("ACTIVE_FILE"), pad = { th.space.l, th.space.l, th.space.l, th.space.l },
+    -- every part has the same height for every book (the title always has room
+    -- for its two lines), so nothing on the screen moves from one to another
+    local facts = Layout.Column:new({ grow = true, gap = th.space.s, children = {
+        Label:new({ text = info.title, kind = "display", lines = 2, height = 2 * Text.height("display"), valign = "bottom" }),
+        Label:new({ text = who, kind = "body", color = "muted" }),
+        -- hold the bar to change its style
+        Panel:new({ shape = "none", pad = { Theme.px(4), 0 }, on_hold = function() Progress.pickStyle() end,
+            child = Progress:new({ value = st.percent, book = true }) }),
+        Layout.Row:new({ children = {
+            Label:new({ text = string.format(_("%d%% DECRYPTED"), pct), kind = "mono", grow = true }),
+            Label:new({ text = pages, kind = "mono", color = "muted" }),
+        } }),
+        Label:new({ text = cur.time and string.format(_("LAST OPEN %s"), Format.ago(cur.time)) or _("NEVER OPENED"), kind = "mono_small", color = "muted" }),
+        Layout.Spacer:new({ grow = true }),
+        Button:new({ label = st.percent > 0 and _("RESUME") or _("OPEN"), icon = "forward", variant = "primary", width = Theme.px(160),
+            on_tap = function() require("cyberui/actions").open(path) end }),
+    } })
+    -- the cover is as tall as all that, in a book's usual proportions
+    facts:layout(0)
+    local cover_h = facts.h
+    return Panel:new({ shape = "brackets", label = _("ACTIVE_FILE"), pad = th.space.l,
         child = Layout.Row:new({ gap = th.space.l, valign = "stretch", children = {
-            Cover:new({ path = path, width = Theme.px(104), height = Theme.px(152), on_tap = function() require("cyberui/actions").details(path) end }),
-            Layout.Column:new({ grow = true, gap = th.space.s, children = {
-                Label:new({ text = info.title, kind = "display", lines = 2 }),
-                Label:new({ text = who, kind = "body", color = "muted" }),
-                -- hold the bar to change its style
-                Panel:new({ shape = "none", pad = { Theme.px(4), 0 }, on_hold = function() Progress.pickStyle() end,
-                    child = Progress:new({ value = st.percent, book = true }) }),
-                Layout.Row:new({ children = {
-                    Label:new({ text = string.format(_("%d%% DECRYPTED"), pct), kind = "mono", grow = true }),
-                    Label:new({ text = pages, kind = "mono", color = "muted" }),
-                } }),
-                Label:new({ text = cur.time and string.format(_("LAST OPEN %s"), Format.ago(cur.time)) or _("NEVER OPENED"), kind = "mono_small", color = "muted" }),
-                Layout.Spacer:new({ grow = true }),
-                Button:new({ label = st.percent > 0 and _("RESUME") or _("OPEN"), icon = "forward", variant = "primary", width = Theme.px(160),
-                    on_tap = function() require("cyberui/actions").open(path) end }),
-            } }),
+            Cover:new({ path = path, width = math.floor(cover_h * 2 / 3), height = cover_h, whole = "fill", on_tap = function() require("cyberui/actions").details(path) end }),
+            facts,
         } }) })
 end
 

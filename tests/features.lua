@@ -73,6 +73,7 @@ do
     Kit.ok(Covers.fit(true) == "contain", "a cover that must stay whole is not cropped")
     Settings.set("cover_fit", "stretch")
     Kit.ok(Covers.fit(true) == "stretch", "but stretches when asked to")
+    Kit.ok(Covers.fit("fill") == "fill", "a cover that always fills does so whatever the setting")
     Settings.set("cover_fit", "nonsense")
     Kit.ok(Covers.fit() == "stretch", "an unknown value falls back to the old setting")
     Settings.set("cover_stretch", nil)
