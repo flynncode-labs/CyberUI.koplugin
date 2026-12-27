@@ -1,6 +1,6 @@
 # Předání: issue #4, horní lišta 2.0 a motivy pro e-ink
 
-**Stav:** hotovo, na pokyn Flynna sloučeno do `main` přes PR #8. Felix schválil revizi `5863da5` ve druhém kole (testy sám neopakoval). Na Apollu nenasazeno ani nezkoušeno, stejně jako issues #1 až #3; issue #4 zůstává otevřené do zkoušky.
+**Stav:** hotovo, na pokyn Flynna sloučeno do `main` přes PR #8 a nasazeno na Apollu (27. 12. 2026) spolu s issues #1 až #3. Felix schválil revizi `5863da5` ve druhém kole (testy sám neopakoval). Flynn na Apollu potvrdil vzhled lišty, knihovnu a obálky, issues #1 až #4 jsou uzavřené. Oprava rohu avataru, chyby už z 1.6.1, je v PR #9 a na Apollu také.
 
 ## Změny
 
@@ -50,7 +50,9 @@ KOReader nightly v2026.07.2-451 pro macOS, bez okna, displej bez barev.
 - `tests/e2e/topbar.lua` (1272 × 1696): 23 z 23. Rozložení, přesun a přidání údaje klepáním, zápis do souboru, tikání hodin.
 - `tests/e2e/topbarlooks.lua`: 5 z 5, noční režim a motivy.
 - Čtení SSH a jména prošlo i na skutečných souborech z Artemis (Ubuntu). Hodnoty na snímcích (CPU, SSH, WG…) jsou v testu dosazené.
-- Neověřeno: Apollo, tedy hlavně signál z wifid, `apollo-ssh` a WireGuard; `luacheck` lokálně není.
+- Na Apollu: `netstate.lua` spuštěný v tamním LuaJITu vrátil SSH 22, WireGuard OFF, signál 100 % (wifid 5/5) a správnou IP i jméno; HUD s IP a signálem je vidět na Flynnově snímku.
+- Neověřeno: zapnutý WireGuard a vypnutý `apollo-ssh`; `luacheck` lokálně není.
+- Zálohy na Apollu jsou v `koreader/cyberui-backup`, verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`. Aktualizátor pluginu míří na původní repo; instalace novější verze odtud by úpravy přepsala.
 
 Snímky v `docs/issue-4/`. KOReader pro testy je na Aresu v `~/Flynncode/CyberUI.koplugin/tests/emulator` (mimo git, návod v jeho `README.md`).
 
