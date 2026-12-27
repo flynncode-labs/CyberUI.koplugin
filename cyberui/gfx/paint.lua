@@ -61,13 +61,15 @@ function Paint.chamferFrame(bb, x, y, w, h, cut, spec, t, c)
     fill(bb, x, y + (tl and cut or 0), t, h - (tl and cut or 0) - (bl and cut or 0), c)
     fill(bb, x + w - t, y + (tr and cut or 0), t, h - (tr and cut or 0) - (br and cut or 0), c)
     -- the diagonals, one short run per row, starting on the first pixel Paint.chamfer
-    -- fills: line, fill, shadow and press all share that edge
-    for i = 0, cut - 1 do
-        local inset = cut - i
-        if tl then fill(bb, x + inset, y + i, diag, 1, c) end
-        if tr then fill(bb, x + w - inset - diag, y + i, diag, 1, c) end
-        if bl then fill(bb, x + inset, y + h - 1 - i, diag, 1, c) end
-        if br then fill(bb, x + w - inset - diag, y + h - 1 - i, diag, 1, c) end
+    -- fills: line, fill, shadow and press all share that edge. Being wider than the
+    -- upright line they join, they run on beside it until the inner edges meet
+    for i = 0, math.min(cut + diag - t, h) - 1 do
+        local inset = math.max(cut - i, 0)
+        local run = cut - i + diag - inset
+        if tl then fill(bb, x + inset, y + i, run, 1, c) end
+        if tr then fill(bb, x + w - inset - run, y + i, run, 1, c) end
+        if bl then fill(bb, x + inset, y + h - 1 - i, run, 1, c) end
+        if br then fill(bb, x + w - inset - run, y + h - 1 - i, run, 1, c) end
     end
 end
 

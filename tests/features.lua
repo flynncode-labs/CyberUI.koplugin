@@ -2398,6 +2398,28 @@ do
             Kit.ok(press_off == 0, when .. ": a press inverts the whole shape and nothing else, off by " .. press_off)
             Kit.ok(shadow_off == 0, when .. ": the shadow has the same shape, off by " .. shadow_off)
             Kit.ok(line_off == 0, when .. ": the line stays inside the shape, off by " .. line_off)
+            -- inside a cut corner the line turns without a notch: row by row its inner edge
+            -- moves a pixel at most, and the corner is the same seen from either side
+            if inverse == 0 and cut > 0 then
+                local at = { t = function(c, r) return c, r end, r = function(c, r) return W2 - 1 - c, r end,
+                    b = function(c, r) return W2 - 1 - c, H2 - 1 - r end, l = function(c, r) return c, H2 - 1 - r end }
+                for corner in corners:gmatch(".") do
+                    local function inked(c, r)
+                        local px, py = at[corner](c, r)
+                        return level(line, M + px, M + py) ~= ground
+                    end
+                    local jump, skew, last = 0, 0, nil
+                    for r = stroke, 2 * cut do
+                        local c = 2 * cut
+                        while c >= 0 and not inked(c, r) do c = c - 1 end
+                        if last then jump = math.max(jump, math.abs(last - c)) end
+                        last = c
+                        for d = 0, 2 * cut do if inked(d, r) ~= inked(r, d) then skew = skew + 1 end end
+                    end
+                    Kit.ok(jump <= 1, role .. " " .. corner .. ": no notch inside the corner, a step of " .. jump)
+                    Kit.ok(skew == 0, role .. " " .. corner .. ": the corner is even, off by " .. skew)
+                end
+            end
             shape:free(); line:free(); shadow:free(); pressed:free()
         end
     end
