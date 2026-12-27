@@ -1,6 +1,6 @@
 # Předání: issue #3, průběh čtení a odznaky na obálkách
 
-**Stav:** hotovo v PR #7, Felix schválil revizi `a8f33cb` bez výhrad (testy sám neopakoval). Čeká na Flynnovo schválení. Nesloučeno, na Apollu nenasazeno ani nezkoušeno. Na zkoušku na Apollu čekají i issues #1 a #2, ty už jsou v `main`.
+**Stav:** hotovo, na pokyn Flynna sloučeno do `main` přes PR #7. Felix schválil revizi `a8f33cb` bez výhrad (testy sám neopakoval). Na Apollu nenasazeno ani nezkoušeno, stejně jako issues #1 a #2.
 
 ## Změny
 
