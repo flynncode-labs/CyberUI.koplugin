@@ -1,6 +1,6 @@
 # Předání: issue #10, stálé rozložení ACTIVE_FILE a obálka na celou výšku
 
-**Stav:** hotovo ve větvi `claude/jovial-lederberg-400857`, čeká na kontrolu a na Flynnovo rozhodnutí o sloučení a nasazení. Na Apollu zatím nevyzkoušeno.
+**Stav:** hotovo v PR #12 (větev `claude/jovial-lederberg-400857`). Felix schválil revizi `46ca989` (testy sám neopakoval). Čeká na Flynnovo rozhodnutí o sloučení a nasazení. Na Apollu zatím nevyzkoušeno.
 
 ## Změny
 
