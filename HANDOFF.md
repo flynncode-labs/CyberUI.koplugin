@@ -1,6 +1,6 @@
 # Předání: issue #1, kompaktní rozložení knihovny
 
-**Stav:** hotovo ve větvi `claude/bold-einstein-9e94c7`, čeká na Flynnovo vyzkoušení na Apollu. Nic není sloučené ani nasazené.
+**Stav:** hotovo, sloučeno do `main` přes PR #5 na pokyn Flynna bez předchozí zkoušky na Apollu. Nasazení a zkouška na Apollu zbývají.
 
 ## Změny
 
