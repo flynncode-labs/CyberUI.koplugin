@@ -18,9 +18,10 @@ local function gitHub()
     return require("cyberui/install/github")
 end
 
--- CyberUI as GitHub knows it.
+-- CyberUI as GitHub knows it: this fork, not the project it comes from, whose
+-- releases would replace the fork's own changes.
 Policy.SELF = {
-    repo = "EmirErtorer/CyberUI.koplugin",
+    repo = "flynncode-labs/CyberUI.koplugin",
     folder = "CyberUI.koplugin",
     zip = function(tag) return "CyberUI.koplugin-" .. tag .. ".zip" end,
 }

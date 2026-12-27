@@ -77,7 +77,7 @@ The full list, with every setting. The [README](../README.md) has the short vers
 | | |
 |---|---|
 | **Ink Away** | On the launcher: it opens when installed, and otherwise installs from GitHub in one tap. |
-| **Updates** | System, About, Updates shows the newest release (and prereleases, if you want them) with its notes, and installs it after checking the download. Once a day, only on Wi-Fi that is already on, it looks by itself and says so on home. |
+| **Updates** | System, About, Updates shows this fork's newest release (and prereleases, if you want them) with its notes, and installs it after checking the download. Once a day, only on Wi-Fi that is already on, it looks by itself and says so on home. |
 
 ## Screenshots
 
