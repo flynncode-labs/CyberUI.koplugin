@@ -1,6 +1,6 @@
 # Předání: issue #4, horní lišta 2.0 a motivy pro e-ink
 
-**Stav:** hotovo ve větvi `claude/cranky-cori-105a8e`, PR do `main`. Nesloučeno, na Apollu nenasazeno ani nezkoušeno (stejně jako #1 až #3; při práci nebyl v síti).
+**Stav:** hotovo, na pokyn Flynna sloučeno do `main` přes PR #8. Felix schválil revizi `5863da5` ve druhém kole (testy sám neopakoval). Na Apollu nenasazeno ani nezkoušeno, stejně jako issues #1 až #3; issue #4 zůstává otevřené do zkoušky.
 
 ## Změny
 
