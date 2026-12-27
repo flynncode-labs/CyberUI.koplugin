@@ -1,6 +1,6 @@
 # Předání: issue #14, jednotné rohy na všech obrazovkách
 
-**Stav:** hotovo ve větvi `claude/issue-14-corners`, předáno jako PR. Nesloučeno a nenasazeno, čeká na Flynna. Na Apollu to zatím nikdo nevyzkoušel.
+**Stav:** na pokyn Flynna sloučeno do `main` přes PR #15 a nasazeno na Apollu (27. 12. 2026) z `f1a24c4`. Součty všech 326 souborů sedí a všech 201 lua souborů se na zařízení načte. Felix revizi schválil. KOReader při nasazení neběžel, vzhled na e-inku zatím nikdo nevyzkoušel.
 
 ## Změny
 
@@ -25,12 +25,15 @@ Snímky v `docs/issue-14/`: `screens.png` a `panels.png` (před a po), `settings
 
 - ID karta na domovské obrazovce leží levým horním rohem přesně na černé dlaždici s datem, takže tam její zkosení splývá. Jinde vidět je.
 
-## Zkouška na Apollu (po nasazení)
+## Zkouška na Apollu
 
 1. Domů, Library, Caches, Log, System a SYS: tlačítka a ikony mají zkosený pravý horní a levý dolní roh, karty a filtry pravý horní.
 2. Přepni filtr, mřížku a seznam: tvar ani poloha se nezmění.
 3. Search: klávesy jsou hranaté, zkosený je jen SEARCH. Cancel vypadá jako ostatní tlačítka.
 4. Klepni na avatar a kartu zavři: v rozích nesmí zůstat stopy.
+5. Krátce stiskni několik tlačítek, i v nočním režimu: invertuje se celé tlačítko včetně šikmé hrany.
+
+Návrat: ukonči KOReader a v `koreader/` nahraď `plugins/CyberUI.koplugin` složkou `cyberui-backup/84786b7-rohy/CyberUI.koplugin`. Nastavení z doby před nasazením je vedle v `settings`.
 
 ## Z dřívějška
 
@@ -39,5 +42,5 @@ Snímky v `docs/issue-14/`: `screens.png` a `panels.png` (před a po), `settings
 - KOReader pro testy je na Aresu v hlavním checkoutu `~/Flynncode/CyberUI.koplugin/tests/emulator`, mimo git.
 - Issues #1 až #4 a oprava avataru (PR #9) jsou v `main` i na Apollu; podrobnosti v historii tohoto souboru.
 - PR #11: aktualizace se nabízejí jen z `flynncode-labs/CyberUI.koplugin`, kde zatím žádné vydání není. Vydání musí mít tag vyšší než `v1.6.1`, stejnou verzi v `cyberui/version.lua` a přiložený zip z `tools/build-release.sh`. Verze z původního repa je potřeba převzít ručně.
-- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení; stav před PR #13 v `a1315b5-avatar-inverze`: `app.lua` a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
+- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení; stav před PR #13 v `a1315b5-avatar-inverze`: `app.lua` a nastavení; stav před #14 v `84786b7-rohy`: celý plugin a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
 - U #4 zůstal neověřený zapnutý WireGuard a vypnutý `apollo-ssh`.
