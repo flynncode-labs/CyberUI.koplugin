@@ -33,7 +33,7 @@ end
 function Search:topRow()
     local q = self.params.query
     return Button:new({ label = "> " .. (q ~= "" and q or _("type to search")), kind = "mono", align = "left",
-        variant = "secondary", on_tap = function() self:ask() end })
+        variant = "secondary", outline = "square", on_tap = function() self:ask() end })
 end
 
 return Search

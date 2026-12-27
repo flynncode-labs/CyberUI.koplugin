@@ -42,7 +42,7 @@ function Streaks.build()
         tile(_("WEEK STREAK"), tostring(s.week_now), string.format(_("BEST %d"), s.week_best)),
         tile(_("HOURS"), string.format("%d", math.floor(hours)), string.format(_.n("%d PAGE", "%d PAGES", all.pages), all.pages)),
     } })
-    local records = Panel:new({ shape = "frame", pad = th.space.m, child = Layout.Column:new({ gap = th.space.xs, children = {
+    local records = Panel:new({ outline = "card", pad = th.space.m, child = Layout.Column:new({ gap = th.space.xs, children = {
         Label:new({ text = _("RECORDS"), kind = "micro", color = "muted" }),
         fact(_("LONGEST DAY"), string.format("%s // %s", Format.duration(rec.time.seconds), date(rec.time))),
         fact(_("MOST PAGES"), string.format("%d // %s", rec.pages.pages or 0, date(rec.pages))),

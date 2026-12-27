@@ -77,7 +77,7 @@ function PhotoCrop:build()
             Button:new({ label = _("CENTRE"), on_tap = function() win:centre(); App.update() end }),
         } }),
         Layout.Spacer:new({ grow = true }),
-        Button:new({ label = _("USE THIS PHOTO"), icon = "check", variant = "primary", corners = "tb", on_tap = function() self:use() end }),
+        Button:new({ label = _("USE THIS PHOTO"), icon = "check", variant = "primary", on_tap = function() self:use() end }),
     } })
     local screen = require("device").screen
     local body

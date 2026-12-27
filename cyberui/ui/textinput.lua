@@ -37,11 +37,11 @@ function TextInput.build(o)
         -- a tap on the field of a put-away keyboard brings it back
         on_caret = collapsed and o.on_expand and function() o.on_expand() end or nil,
     })
-    local actions = { Button:new({ label = _("Cancel"), variant = "ghost", on_tap = o.on_cancel }) }
+    local actions = { Button:new({ label = _("Cancel"), on_tap = o.on_cancel }) }
     if collapsed then
         actions[#actions + 1] = Button:new({ label = o.ok_label or _("OK"), variant = "primary", on_tap = o.on_enter })
     elseif o.on_collapse then
-        actions[#actions + 1] = Button:new({ icon = "down", variant = "chip", width = Theme.px(46), on_tap = o.on_collapse })
+        actions[#actions + 1] = Button:new({ icon = "down", variant = "icon", width = Theme.px(46), on_tap = o.on_collapse })
     end
     table.insert(actions, 1, Label:new({ text = o.title, kind = "title", grow = true }))
     local header = Layout.Row:new({ gap = th.space.m, children = actions })

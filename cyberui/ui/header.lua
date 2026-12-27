@@ -13,7 +13,7 @@ function Header.build(o)
     local th = Theme.get()
     local kids = {}
     if o.on_back then
-        kids[#kids + 1] = Button:new({ icon = "back", variant = "primary", corners = "t", width = th.size.touch,
+        kids[#kids + 1] = Button:new({ icon = "back", variant = "primary", outline = "back", width = th.size.touch,
             on_tap = o.on_back })
     end
     local titles = { Label:new({ text = o.title, kind = "display" }) }

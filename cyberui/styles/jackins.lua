@@ -45,7 +45,7 @@ end
 local function standard(path, o)
     local th = Theme.get()
     local title, author = bookLines(path)
-    return Panel:new({ shape = "header", title = _("JACK-IN"), title_right = _("DECRYPTING..."), pad = th.space.l, fill = "bg", width = cardWidth(o),
+    return Panel:new({ shape = "header", outline = "frame", title = _("JACK-IN"), title_right = _("DECRYPTING..."), pad = th.space.l, fill = "bg", width = cardWidth(o),
         child = Layout.Row:new({ gap = th.space.l, valign = "stretch", children = {
             Cover:new({ path = path, width = size(o, 112), height = size(o, 164) }),
             Layout.Column:new({ grow = true, gap = th.space.xs, children = {
@@ -64,7 +64,7 @@ local function terminal(path, o)
     local th = Theme.get()
     local info = Books.info(path)
     local function line(text, color) return Label:new({ text = text, kind = "mono", color = color or "on_ink", lines = 2 }) end
-    return Panel:new({ shape = "frame", pad = th.space.l, fill = "ink", line = "ink", width = cardWidth(o),
+    return Panel:new({ pad = th.space.l, fill = "ink", line = "ink", width = cardWidth(o),
         child = Layout.Column:new({ gap = th.space.s, children = {
             Label:new({ text = _("JACK-IN"), kind = "micro", color = "on_ink" }),
             Deco.Stripes:new({ dir = "h", height = px(6), period = px(3), thick = px(1), color = "on_ink" }),
@@ -85,7 +85,7 @@ local function poster(path, o)
         child = Layout.Column:new({ gap = th.space.m, children = {
             Layout.Row:new({ children = { Layout.Spacer:new({ grow = true }), Cover:new({ path = path, width = size(o, 210), height = size(o, 310) }),
                 Layout.Spacer:new({ grow = true }) } }),
-            Panel:new({ shape = "chamfer", corners = "tb", cut = "cut_small", fill = "accent", line = false, pad = th.space.m,
+            Panel:new({ outline = "frame_small", fill = "accent", line = false, pad = th.space.m,
                 child = Layout.Column:new({ gap = th.space.xs, children = {
                     Label:new({ text = info.title, kind = "display", color = "on_accent", align = "center", lines = 3 }),
                     Label:new({ text = (info.author or "") .. "  //  " .. resumeLine(path), kind = "mono_small", color = "on_accent", align = "center" }), -- i18n: keep
@@ -98,7 +98,7 @@ local function ticket(path, o)
     local th = Theme.get()
     local title, author = bookLines(path)
     local rnd = Profile.rng(path)
-    return Panel:new({ shape = "chamfer", corners = "tb", cut = "cut", pad = th.space.l, fill = "bg", width = cardWidth(o),
+    return Panel:new({ outline = "frame", pad = th.space.l, fill = "bg", width = cardWidth(o),
         child = Layout.Row:new({ gap = th.space.l, valign = "stretch", children = {
             Layout.Column:new({ grow = true, gap = th.space.xs, children = {
                 Label:new({ text = _("ADMIT ONE"), kind = "micro", color = "accent" }),

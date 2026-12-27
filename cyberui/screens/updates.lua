@@ -64,7 +64,7 @@ local function card(rel, label, action)
     else
         kids[#kids + 1] = Label:new({ text = label, kind = "label", color = "muted" })
     end
-    return Panel:new({ shape = "chamfer", corners = "r", line = "ink", pad = { th.space.s, th.space.m },
+    return Panel:new({ outline = "card", pad = { th.space.s, th.space.m },
         child = Layout.Row:new({ gap = th.space.m, children = kids }) })
 end
 

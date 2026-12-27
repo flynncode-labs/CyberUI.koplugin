@@ -6,6 +6,7 @@
 -- is ever cut by the edge. `hidden` then holds their ids.
 
 local Element = require("cyberui/ui/element")
+local Outline = require("cyberui/ui/outline")
 local Paint = require("cyberui/gfx/paint")
 local Text = require("cyberui/gfx/text")
 local Theme = require("cyberui/theme")
@@ -103,7 +104,8 @@ LAYOUTS.compact = {
     end,
     draw = function(row, bb, x, y, th)
         local ty = middle(y, row.h, KIND)
-        Paint.chamfer(bb, x, y, row.tag_w, row.h, th.decor.chamfer and Theme.px(6) or 0, "r", th.c.ink)
+        local cut, corners = Outline.of("tile")
+        Paint.chamfer(bb, x, y, row.tag_w, row.h, cut, corners, th.c.ink)
         Text.draw(bb, x + th.space.s, ty, KIND, row.tag_text, th.c.on_ink)
         for _i, p in ipairs(row.places) do
             local px_ = x + p.x
@@ -138,11 +140,11 @@ LAYOUTS.hud = {
         end
     end,
     draw = function(row, bb, x, y, th)
-        local cut = th.decor.chamfer and Theme.px(7) or 0
+        local cut, corners = Outline.of("frame_small")
         local line = th.size.stroke
         local head = Text.height("micro") + Theme.px(2)
-        Paint.chamfer(bb, x, y, row.w, head, cut, "t", th.c.ink)
-        Paint.chamferFrame(bb, x, y, row.w, row.h, cut, "tb", line, th.c.ink)
+        Paint.chamfer(bb, x, y, row.w, head, cut, "t", th.c.ink)   -- (the head has only the top corner)
+        Paint.chamferFrame(bb, x, y, row.w, row.h, cut, corners, line, th.c.ink)
         local function cell(cx, cw, label, text, left)
             local function at(kind, s) return left and cx + th.space.m or cx + floor((cw - Text.width(kind, s)) / 2) end
             Text.draw(bb, at("micro", label), y + Theme.px(1), "micro", label, th.c.on_ink)

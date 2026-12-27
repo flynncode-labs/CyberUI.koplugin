@@ -66,7 +66,7 @@ function Controls.Segmented(o)
         })
     end
     local th = Theme.get()
-    return Panel:new({ shape = "frame", pad = th.size.stroke, child = row, width = o.width, grow = o.grow })
+    return Panel:new({ pad = th.size.stroke, child = row, width = o.width, grow = o.grow })
 end
 
 ---------------------------------------------------------------- Stepper
@@ -86,7 +86,7 @@ function Controls.Stepper(o)
         Button:new({ icon = "forward", variant = "seg_on", width = side, height = side, icon_size = 16,
             on_tap = function() set(o.value + step) end }),
     } })
-    return Panel:new({ shape = "frame", pad = Theme.get().size.stroke, child = row })
+    return Panel:new({ pad = Theme.get().size.stroke, child = row })
 end
 
 return Controls

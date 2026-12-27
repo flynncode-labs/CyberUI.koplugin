@@ -101,7 +101,7 @@ local function card(widget, state)
         if info.connected then
             line[#line + 1] = Button:new({ label = _("Disconnect"), variant = "danger", on_tap = function() tapRow(item, "disconnect"); state.redraw() end })
         elseif info.password then
-            line[#line + 1] = Button:new({ label = _("Edit"), variant = "chip", on_tap = function() tapRow(item, "edit") end })
+            line[#line + 1] = Button:new({ label = _("Edit"), variant = "secondary", on_tap = function() tapRow(item, "edit") end })
         end
         table.insert(line, 1, Button:new({ icon = Skin.signalIcon(info, secure), variant = info.connected and "chip_on" or "soft", width = th.size.touch,
             on_tap = function() tapRow(item); state.redraw() end }))
@@ -120,7 +120,7 @@ local function card(widget, state)
         end
         body[#body + 1] = Layout.Row:new({ gap = th.space.s, children = buttons })
     end
-    body[#body + 1] = Specs.wide({ text = _("Close"), callback = function() Core.dismiss(widget) end }, "ghost", "close")
+    body[#body + 1] = Specs.wide({ text = _("Close"), callback = function() Core.dismiss(widget) end }, "secondary", "close")
     return Dialog.card({ tag = _("// WI-FI"), title = _("Wi-Fi networks"), rows = body }, Screen:getWidth())
 end
 

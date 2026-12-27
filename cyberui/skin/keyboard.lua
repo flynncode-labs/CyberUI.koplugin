@@ -54,11 +54,11 @@ local function describe(key, after)
     elseif key.key == "\n" then
         k.icon = "forward"
         k.variant = "primary"
+        k.enter = true
     elseif key.key == " " and (label == nil or label == "" or label == "_" or label == "\u{2423}") then
         -- (only the bar KOReader draws as a space: another keyboard's keys that insert a word and a space keep their words)
         k.label = "// " .. require("cyberui/gettext")("space") .. " //"
         k.kind = "mono_small"
-        k.variant = "ghost"
     elseif ICONS[label] then
         k.icon = ICONS[label]
         if ICONS[label] == "backspace" then k.variant = "danger" end   -- the key that takes things away
@@ -106,7 +106,7 @@ local function keyboard(vk, redraw)
     local _ = require("cyberui/gettext")
     local strip = Layout.Row:new({ gap = th.space.s, pad = { 0, th.space.s }, children = {
         Label:new({ text = _("// KEYBOARD"), kind = "micro", color = "muted", grow = true }),
-        Button:new({ label = _("HIDE"), icon = "down", variant = "chip", icon_size = 16, kind = "micro", height = Theme.px(34),
+        Button:new({ label = _("HIDE"), icon = "down", variant = "secondary", icon_size = 16, kind = "micro", height = Theme.px(34),
             on_tap = function() Skin.hide(vk) end }),
     } })
     return Dialog.docked({ strip, keys }, "bottom", Screen:getWidth(), th.space.s)
@@ -159,7 +159,7 @@ Core.register({
         local Panel = require("cyberui/ui/panel")
         local Theme = require("cyberui/theme")
         local th = Theme.get()
-        local element = Panel:new({ shape = "chamfer", corners = "tb", fill = "bg", pad = th.space.s, child = grid(popup) })
+        local element = Panel:new({ outline = "frame_small", fill = "bg", pad = th.space.s, child = grid(popup) })
         element.width = math.min(Screen:getWidth(), math.max(1, #(popup.layout[1] or {})) * Theme.px(72) + 2 * th.space.s)
         return {
             element = element,

@@ -76,7 +76,7 @@ function ColourPick:presets()
         local kids = {}
         for j = i, math.min(#Custom.PRESETS, i + 5) do
             local hex = Custom.PRESETS[j]
-            kids[#kids + 1] = Panel:new({ shape = "frame", pad = Theme.px(3), grow = true, on_tap = function() self:setHex(hex) end,
+            kids[#kids + 1] = Panel:new({ pad = Theme.px(3), grow = true, on_tap = function() self:setHex(hex) end,
                 child = Swatch:new({ colors = { hex }, size = 28, height = Theme.px(28), stretch = true }) })
         end
         rows[#rows + 1] = Layout.Row:new({ gap = th.space.s, children = kids })
@@ -106,7 +106,7 @@ function ColourPick:build()
     } })
     local buttons = Layout.Row:new({ gap = th.space.m, children = {
         Button:new({ label = _("CANCEL"), variant = "secondary", grow = true, on_tap = function() App.pop() end }),
-        Button:new({ label = _("USE COLOUR"), icon = "check", variant = "primary", grow = true, corners = "tb", on_tap = function()
+        Button:new({ label = _("USE COLOUR"), icon = "check", variant = "primary", grow = true, on_tap = function()
             App.pop()
             params.on_pick(hex)
         end }),

@@ -25,6 +25,8 @@ versions marked *Prerelease* are test builds.
 - **Unread books say UNREAD, not NEW**, on home, in a book's details and in the All, with unread badges.
 - **Home stays still from book to book.** The active book's panel has one height, with room for a title of two lines, so the author, progress, Resume, recent files and the launcher keep their places. Its cover is as tall as the panel's inside and always fills its frame, whatever the cover fit setting.
 - **Switches that are off are hollow** on screens without colour, so on and off differ by more than their side.
+- **One set of outlines on every screen.** What a thing is decides which of its corners are cut: buttons, icons among them, top right and bottom left; covers, cards, filters and choices top right; dialogs, the masthead and the ID card top left and bottom right. Keys, fields and joined controls are square. A button keeps its outline when it is selected, pressed or cannot be used, and nothing has moved or changed size. The rules are in docs/OUTLINES.md.
+- **Cancel and Close look the same everywhere,** outlined like other buttons, instead of brackets in some places.
 - **Updates come from this fork,** flynncode-labs/CyberUI.koplugin, so a release of the original project no longer offers to replace the changes above.
 
 ### Fixed

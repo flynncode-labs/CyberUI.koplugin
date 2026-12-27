@@ -45,7 +45,7 @@ local function card(path, a, kind)
     elseif kind == "notes" and a.text ~= "" then
         kids[#kids + 1] = Label:new({ text = a.text, kind = "mono_small", color = "muted", lines = 3 })
     end
-    return Panel:new({ shape = "frame", pad = th.space.m, on_tap = function() Actions.openAt(path, a) end,
+    return Panel:new({ outline = "card", pad = th.space.m, on_tap = function() Actions.openAt(path, a) end,
         child = Layout.Column:new({ gap = th.space.xs, children = kids }) })
 end
 

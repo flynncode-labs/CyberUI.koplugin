@@ -3,15 +3,19 @@
 -- like the rest of the style; tap it to change the photo.
 
 local Element = require("cyberui/ui/element")
+local Outline = require("cyberui/ui/outline")
 local Paint = require("cyberui/gfx/paint")
 local Profile = require("cyberui/data/profile")
 local Theme = require("cyberui/theme")
 
-local Avatar = Element:extend({ size = 88, cut = "cut_small" })
+local Avatar = Element:extend({ size = 88 })
 
 -- Square, whatever the room given.
 function Avatar:naturalWidth() return Theme.px(self.size) end
 function Avatar:naturalHeight() return Theme.px(self.size) end
+
+-- A small frame, like the panels it stands in.
+function Avatar:cuts() return Outline.of("frame_small") end
 
 -- The glyph's 5 x 5 cells for a seed: three columns drawn, two mirrored.
 local function glyph(seed)
@@ -30,11 +34,11 @@ function Avatar:draw(bb, x, y)
     local th = Theme.get()
     local w, h = self.w, self.h
     local stroke = th.size.stroke
-    local cut = th.size[self.cut]
+    local cut, corners = self:cuts()
     local photo = Profile.photo(math.min(w, h) - 2 * stroke)
-    Paint.chamfer(bb, x, y, w, h, cut, "tb", th.c.bg)
+    Paint.chamfer(bb, x, y, w, h, cut, corners, th.c.bg)
     if photo then
-        Paint.chamferImage(bb, photo, x, y, w, h, cut, "tb", stroke)
+        Paint.chamferImage(bb, photo, x, y, w, h, cut, corners, stroke)
     else
         local inner = math.min(w, h) - 2 * stroke
         local pad = math.floor(inner / 12)
@@ -47,7 +51,7 @@ function Avatar:draw(bb, x, y)
             end
         end
     end
-    Paint.chamferFrame(bb, x, y, w, h, cut, "tb", stroke, th.c.ink)
+    Paint.chamferFrame(bb, x, y, w, h, cut, corners, stroke, th.c.ink)
 end
 
 return Avatar

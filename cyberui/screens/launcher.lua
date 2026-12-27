@@ -45,7 +45,7 @@ function LauncherScreen:build()
     local entries = Launcher.entries()
     local body = {}
     for i, entry in ipairs(entries) do body[#body + 1] = entryRow(entry, i, #entries) end
-    body[#body + 1] = Button:new({ label = _("+ ADD BUTTON"), variant = "primary", corners = "tb", on_tap = function()
+    body[#body + 1] = Button:new({ label = _("+ ADD BUTTON"), variant = "primary", on_tap = function()
         if not Launcher.canAdd() then return App.toast(_("The launcher is full")) end
         App.push("launchedit", { id = Launcher.add() })
     end })

@@ -1,38 +1,44 @@
 -- The one button of the style. A variant picks its colours and shape:
--- primary, secondary, soft, ghost, chip, chip_on, tab, tab_on and icon. Content
+-- primary, secondary, soft, chip, chip_on, tab, tab_on, icon and so on. `outline`
+-- gives one a role of its own (see ui/outline.lua), as for a key. Content
 -- is an optional icon, a label and an optional small line under it.
 
 local Element = require("cyberui/ui/element")
 local Icons = require("cyberui/gfx/icons")
+local Outline = require("cyberui/ui/outline")
 local Paint = require("cyberui/gfx/paint")
 local Text = require("cyberui/gfx/text")
 local Theme = require("cyberui/theme")
 
 local Button = Element:extend({ variant = "secondary", align = "center", icon_size = 20 })
 
--- Fill, outline, text colour, cut size and cut corners of each variant.
+-- Fill, line, text colour and outline of each variant.
 local VARIANTS = {
-    primary   = { fill = "accent", text = "on_accent", cut = "cut", corners = "rl" },
-    accent2   = { fill = "accent2", text = "on_accent2", cut = "cut", corners = "rl" },
-    secondary = { line = "ink", text = "ink", cut = "cut", corners = "rl" },
-    soft      = { fill = "soft", text = "ink", cut = "cut_small", corners = "r" },
-    ghost     = { text = "ink", brackets = true },
-    chip      = { line = "ink", text = "ink", cut = "cut_small", corners = "r" },
-    chip_on   = { fill = "accent", text = "on_accent", cut = "cut_small", corners = "r" },
-    tab       = { text = "ink" },
-    tab_on    = { fill = "accent", text = "on_accent" },
-    icon      = { line = "ink", text = "ink" },
-    icon_on   = { fill = "ink", text = "on_ink" },
-    seg       = { text = "ink" },
-    seg_on    = { fill = "ink", text = "on_ink" },
-    disabled  = { line = "line", text = "muted", stripes = true },
-    danger    = { line = "accent", text = "accent", cut = "cut_small", corners = "r" },
+    primary   = { fill = "accent", text = "on_accent", outline = "action" },
+    accent2   = { fill = "accent2", text = "on_accent2", outline = "action" },
+    secondary = { line = "ink", text = "ink", outline = "action" },
+    danger    = { line = "accent", text = "accent", outline = "action" },
+    icon      = { line = "ink", text = "ink", outline = "action" },
+    icon_on   = { fill = "ink", text = "on_ink", outline = "action" },
+    soft      = { fill = "soft", text = "ink", outline = "tile" },
+    chip      = { line = "ink", text = "ink", outline = "tile" },
+    chip_on   = { fill = "accent", text = "on_accent", outline = "tile" },
+    tab       = { text = "ink", outline = "square" },
+    tab_on    = { fill = "accent", text = "on_accent", outline = "square" },
+    seg       = { text = "ink", outline = "square" },
+    seg_on    = { fill = "ink", text = "on_ink", outline = "square" },
 }
-Button.VARIANTS = VARIANTS
+-- The colours of any of them when it cannot be used.
+local DISABLED = { line = "line", text = "muted", stripes = true }
 
 -- The variant's colour roles.
 function Button:look()
-    return VARIANTS[self.disabled and "disabled" or self.variant] or VARIANTS.secondary
+    return self.disabled and DISABLED or VARIANTS[self.variant] or VARIANTS.secondary
+end
+
+-- The outline goes by what the button is, never by its state.
+function Button:cuts()
+    return Outline.of(self.outline or (VARIANTS[self.variant] or VARIANTS.secondary).outline)
 end
 
 -- Text kinds used for the label and the small line.
@@ -81,17 +87,13 @@ function Button:draw(bb, x, y)
     local stroke = th.size.stroke
     local fill = look.fill and Theme.color(look.fill)
     local line = look.line and Theme.color(look.line)
-    local cut = (look.cut and th.decor.chamfer) and th.size[look.cut] or 0
-    if look.stripes then Paint.stripes(bb, x, y, w, h, "d", Theme.px(10), Theme.px(4), th.c.soft) end
-    if cut > 0 then
-        Paint.chamferBox(bb, x, y, w, h, cut, self.corners or look.corners, stroke, fill, line)
-    else
-        if fill then Paint.fill(bb, x, y, w, h, fill) end
-        if line then Paint.frame(bb, x, y, w, h, stroke, line) end
+    local cut, corners = self:cuts()
+    if look.stripes then
+        Paint.keepCorners(bb, x, y, w, h, cut, corners, function()
+            Paint.stripes(bb, x, y, w, h, "d", Theme.px(10), Theme.px(4), th.c.soft)
+        end)
     end
-    if look.brackets and th.decor.brackets then
-        Paint.sideBrackets(bb, x, y, w, h, math.floor(h / 4), stroke, Theme.color(look.text))
-    end
+    Paint.chamferBox(bb, x, y, w, h, cut, corners, stroke, fill, line)
     -- an icon's accent lights only stand out on an unfilled button
     self:drawContent(bb, x, y, Theme.color(look.text), not fill and Theme.color("accent") or nil)
 end

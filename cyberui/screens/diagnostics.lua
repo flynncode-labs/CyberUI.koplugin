@@ -44,7 +44,7 @@ local function panel(title, right, rows)
     end
     if #kids == 0 then kids[1] = Label:new({ text = _("NOT REPORTED BY THIS DEVICE"), kind = "mono_small", color = "muted" }) end
     local th = Theme.get()
-    return Panel:new({ shape = "header", title = title, title_right = right, pad = th.space.s,
+    return Panel:new({ shape = "header", outline = "card", title = title, title_right = right, pad = th.space.s,
         child = Layout.Column:new({ gap = Theme.px(3), children = kids }) })
 end
 

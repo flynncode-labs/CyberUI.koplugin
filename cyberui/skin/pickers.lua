@@ -123,7 +123,7 @@ function Pickers.column(get, redraw, label)
     return Layout.Column:new({ gap = th.space.s, grow = true, children = {
         Label:new({ text = label, kind = "micro", color = "muted", align = "center" }),
         arrow("up", 1),
-        Panel:new({ shape = "frame", pad = { th.space.m, th.space.xs }, child =
+        Panel:new({ pad = { th.space.m, th.space.xs }, child =
             Label:new({ text = Pickers.text(get()), kind = "display", align = "center" }) }),
         arrow("down", -1),
     } })

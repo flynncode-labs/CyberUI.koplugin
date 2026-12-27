@@ -57,6 +57,7 @@ function Specs.button(b, variant, icon)
         -- (a button KOReader gave an icon and no words keeps its icon)
         label = s.label ~= "" and s.label or nil, icon = s.checked and "check" or icon or s.icon, grow = true,
         variant = s.primary and "primary" or variant or "soft",
+        outline = variant == "danger" and not s.primary and "tile" or nil,   -- (one of the choices, in the warning look)
         disabled = not usable, on_tap = usable and s.callback or nil,
         on_hold = s.enabled and s.hold_callback or nil,
     })
@@ -124,15 +125,21 @@ end
 -- For Specs.rows: the look a button of a dialog has from what it says (see
 -- Semantics.verb): an icon, the warning look for what deletes, the main look
 -- for what the dialog is mostly for. Buttons it does not know stay plain.
-function Specs.verbs(_row, _i, b)
-    local verb = Semantics.verb(Specs.read(b).label)
-    if verb then return (verb.danger and "danger") or (verb.main and "primary") or nil, verb.icon end
+function Specs.verbs(row, i, b)
+    local verb = Semantics.verb(Specs.read(b).label) or {}
+    return (verb.danger and "danger") or (verb.main and "primary") or Specs.out(row, i, b), verb.icon
 end
 
--- A question's buttons: the first is the way out (a quiet button with a cross), and in
+-- For Specs.rows: only the way out (Cancel, Close) stands apart, as an outlined
+-- button; the rest are plain choices.
+function Specs.out(_row, _i, b)
+    if Semantics.leaves(Specs.read(b).label) then return "secondary" end
+end
+
+-- A question's buttons: the first is the way out (an outlined button with a cross), and in
 -- a pair the second is the one that goes ahead (the main button, with a tick).
 function Specs.ways(row, i)
-    if i == 1 then return "ghost", "close" end
+    if i == 1 then return "secondary", "close" end
     if #row == 2 then return "primary", "check" end
 end
 

@@ -13,7 +13,7 @@ local IdTags = {}
 -- The rank as a filled tag; `small` for a tag that sits in a line of text.
 function IdTags.rankTag(rank, small)
     local th = Theme.get()
-    return Panel:new({ shape = "chamfer", corners = "l", cut = "cut_small", fill = "accent", line = false,
+    return Panel:new({ outline = "tile", fill = "accent", line = false,
         pad = { Theme.px(small and 1 or 3), small and th.space.s or th.space.m },
         child = Label:new({ text = rank.name, kind = small and "micro" or "label", color = "on_accent" }) })
 end

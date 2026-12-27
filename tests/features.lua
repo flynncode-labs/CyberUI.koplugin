@@ -141,7 +141,7 @@ do
             local red = BB.ColorRGB32(255, 0, 0, 255)
             bb:paintRectRGB32(0, 0, 260, 360, red)
             local c = Cover:new({ w = 202, h = 302, image = picture(size[1], size[2]), title = "x" })
-            c.cut = function() return nil end
+            c.cuts = function() return 0, "" end
             c:drawFace(bb, 20, 30)
             local outside, blank = 0, 0
             local stroke = Theme.get().size.stroke
@@ -2307,6 +2307,54 @@ do
         Kit.ok(g ~= nil, "the library draws with authors " .. (want and "on" or "off"))
     end
     Settings.set("library_author", nil)
+end
+
+---------------------------------------------------------------- outlines
+do
+    local BB = require("ffi/blitbuffer")
+    local Button, Paint = require("cyberui/ui/button"), require("cyberui/gfx/paint")
+    local Label, Panel = require("cyberui/ui/label"), require("cyberui/ui/panel")
+    local Theme = require("cyberui/theme")
+    local big, small = Theme.get().size.cut, Theme.get().size.cut_small
+    local function is(el, cut, corners, what)
+        local c, s = el:cuts()
+        Kit.ok(c == cut and s == corners, what .. ": " .. c .. " " .. s)
+    end
+    for _i, t in ipairs({ { "primary", big, "rl" }, { "secondary", big, "rl" }, { "danger", big, "rl" }, { "icon", big, "rl" }, { "icon_on", big, "rl" },
+        { "soft", small, "r" }, { "chip", small, "r" }, { "chip_on", small, "r" }, { "seg", 0, "" }, { "seg_on", 0, "" }, { "tab", 0, "" }, { "tab_on", 0, "" } }) do
+        is(Button:new({ variant = t[1] }), t[2], t[3], t[1])
+        is(Button:new({ variant = t[1], disabled = true }), t[2], t[3], t[1] .. " that cannot be used keeps its outline")
+    end
+    is(Panel:new({ outline = "frame", trim = function() end, child = Label:new({ text = "x" }) }), 0, "", "a bought frame draws its own edge")
+
+    -- nothing is painted in the corners cut away, whatever fills the box, at night too
+    local cases = {
+        disabled = Button:new({ label = "x", disabled = true }),
+        header = Panel:new({ shape = "header", outline = "frame", title = "T", fill = "bg", child = Label:new({ text = "x" }) }),
+        backdrop = Panel:new({ shape = "header", outline = "frame", title = "T", fill = "bg", child = Label:new({ text = "x" }),
+            backdrop = function(bb, x, y, w, h) Paint.fill(bb, x, y, w, h, Theme.get().c.ink) end }),
+    }
+    for name, el in pairs(cases) do
+        for _i, inverse in ipairs({ 0, 1 }) do
+            el:layout(200, 120)
+            local bb = BB.new(200, 120, BB.TYPE_BB8)
+            bb:fill(BB.Color8(0x99))
+            bb:setInverse(inverse)
+            local ground = bb:getPixel(0, 0):getColor8().a
+            el:paint(bb, 0, 0)
+            local cut, corners = el:cuts()
+            local clean = true
+            for i = 0, cut - 2 do
+                for c = 0, cut - i - 2 do
+                    for spec, at in pairs({ t = { c, i }, r = { 199 - c, i }, b = { 199 - c, 119 - i }, l = { c, 119 - i } }) do
+                        if corners:find(spec) then clean = clean and bb:getPixel(at[1], at[2]):getColor8().a == ground end
+                    end
+                end
+            end
+            Kit.ok(clean, name .. ": the cut corners are left alone" .. (inverse == 1 and " at night" or ""))
+            bb:free()
+        end
+    end
 end
 
 Kit.finish("features")

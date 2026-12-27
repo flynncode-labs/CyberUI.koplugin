@@ -163,11 +163,8 @@ function Host:paintAll(bb, x, y)
         local o = self.overlay
         local off = th.space.s
         if not o.dock then
-            if o.shape == "chamfer" and th.decor.chamfer then
-                Paint.chamfer(bb, x + ox + off, y + oy + off, o.w, o.h, th.size[o.cut] or o.cut, o.corners, th.c.ink)
-            else
-                Paint.fill(bb, x + ox + off, y + oy + off, o.w, o.h, th.c.ink)
-            end
+            local cut, corners = o:cuts()
+            Paint.chamfer(bb, x + ox + off, y + oy + off, o.w, o.h, cut, corners, th.c.ink)
         end
         o:paint(bb, x + ox, y + oy)
     end
@@ -188,7 +185,7 @@ Host.box = box
 function Host:press(el, handler)
     if not el[handler] then return end
     local d = box(el)
-    Screen.bb:invertRect(d.x, d.y, d.w, d.h)
+    Paint.chamferInvert(Screen.bb, d.x, d.y, d.w, d.h, el:cuts())
     UIManager:setDirty(nil, "fast", d)
     UIManager:forceRePaint()
     self.repainted = false

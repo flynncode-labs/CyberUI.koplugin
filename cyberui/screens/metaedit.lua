@@ -49,7 +49,7 @@ local function row(path, f)
     local th = Theme.get()
     local value = Metadata.value(path, f.key)
     local changed = Metadata.changed(path, f.key)
-    return Panel:new({ shape = "frame", pad = th.space.m, on_tap = function() edit(path, f) end,
+    return Panel:new({ outline = "tile", pad = th.space.m, on_tap = function() edit(path, f) end,
         on_hold = function() restore(path, f) end, child = Layout.Row:new({ gap = th.space.m, children = {
             Label:new({ text = f.name:upper(), kind = "mono_small", color = "muted", width = Theme.px(112) }),
             Label:new({ text = value ~= "" and value or "—", kind = "body", grow = true, lines = 2,

@@ -82,7 +82,7 @@ function Launcher.build()
     for _i, entry in ipairs(LauncherData.visible()) do
         local icon, label, sub, action = Launcher.describe(entry)
         buttons[#buttons + 1] = Button:new({ icon = icon, label = label, sub = sub, align = "left", variant = "soft",
-            corners = "r", grow = true, on_tap = action, on_hold = function() Launcher.askRemove(entry, App.update) end })
+            grow = true, on_tap = action, on_hold = function() Launcher.askRemove(entry, App.update) end })
     end
     -- one column; on a wide, short (landscape) screen two, so each keeps
     -- room for both of its lines

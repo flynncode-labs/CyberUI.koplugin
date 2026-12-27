@@ -180,7 +180,7 @@ function Library:breadcrumbs()
     -- the end of a deep trail matters most: drop the oldest crumbs that do not fit
     local row = Layout.Row:new({ gap = th.space.xs, children = kids })
     row.clip_start = true
-    return Panel:new({ shape = "chamfer", corners = "r", cut = "cut_small", pad = { th.space.xs, th.space.s }, child = row })
+    return Panel:new({ outline = "tile", pad = { th.space.xs, th.space.s }, child = row })
 end
 
 -- The filter chips with their counts, and the grid / list switch.
@@ -197,8 +197,8 @@ function Library:filterRow(counts)
     local grid = Settings.get("library_view", "grid") == "grid"
     local function view(v) return function() Settings.save("library_view", v); self.page = 1; App.render("ui") end end
     return FilterBar:new({ chips = chips, switch = {
-        Button:new({ icon = "grid", variant = grid and "icon_on" or "icon", width = Theme.px(40), height = Theme.px(40), on_tap = view("grid") }),
-        Button:new({ icon = "list", variant = grid and "icon" or "icon_on", width = Theme.px(40), height = Theme.px(40), on_tap = view("list") }),
+        Button:new({ icon = "grid", variant = grid and "icon_on" or "icon", outline = "tile", width = Theme.px(40), height = Theme.px(40), on_tap = view("grid") }),
+        Button:new({ icon = "list", variant = grid and "icon" or "icon_on", outline = "tile", width = Theme.px(40), height = Theme.px(40), on_tap = view("list") }),
     } })
 end
 
@@ -273,7 +273,7 @@ function Library:selectBar()
     local th = Theme.get()
     local picked = self:picked()
     local function act(label, fn)
-        return Button:new({ label = label, variant = "chip", grow = true, height = Theme.px(44), on_tap = function()
+        return Button:new({ label = label, variant = "secondary", grow = true, height = Theme.px(44), on_tap = function()
             if #picked == 0 then return App.toast(_("Pick some books first")) end
             fn(picked, function() self:endSelect() end)
         end })
@@ -281,8 +281,8 @@ function Library:selectBar()
     return Layout.Column:new({ gap = th.space.xs, children = {
         Layout.Row:new({ gap = th.space.s, children = {
             Label:new({ text = string.format(_.n("%d PICKED", "%d PICKED", #picked), #picked), kind = "mono", grow = true }),
-            Button:new({ label = _("ALL"), variant = "chip", height = Theme.px(36), on_tap = function() self:toggleAll() end }),
-            Button:new({ label = _("DONE"), variant = "chip_on", height = Theme.px(36), on_tap = function() self:endSelect() end }),
+            Button:new({ label = _("ALL"), variant = "secondary", height = Theme.px(36), on_tap = function() self:toggleAll() end }),
+            Button:new({ label = _("DONE"), variant = "primary", height = Theme.px(36), on_tap = function() self:endSelect() end }),
         } }),
         Layout.Row:new({ gap = th.space.xs, children = {
             act(_("STATUS"), Actions.statusSheetMany), act(_("CACHE +"), Actions.collectMany),
@@ -349,7 +349,7 @@ end
 function Library:actions()
     local th = Theme.get()
     if self.params.pick then
-        return { Button:new({ label = _("+ Folder"), variant = "chip", on_tap = function()
+        return { Button:new({ label = _("+ Folder"), variant = "secondary", on_tap = function()
             Actions.newFolder(self:dir(), function() App.update() end) end }) }
     end
     local list = {}
@@ -357,7 +357,7 @@ function Library:actions()
         list[#list + 1] = Button:new({ icon = "search", variant = "icon", width = th.size.touch, on_tap = function() App.push("search") end })
     end
     if self:dir() then
-        list[#list + 1] = Button:new({ label = _("+ New"), variant = "primary", corners = "r", on_tap = function() self:newSheet() end })
+        list[#list + 1] = Button:new({ label = _("+ New"), variant = "primary", on_tap = function() self:newSheet() end })
     end
     list[#list + 1] = Button:new({ icon = "menu", variant = "icon", width = th.size.touch, on_tap = function() self:menu() end })
     return list
@@ -418,7 +418,7 @@ function Library:build()
     body_kids[#body_kids + 1] = Frame.pager(self, _("SECTOR"), function(p) self:setPage(p) end)
     if self.selecting then body_kids[#body_kids + 1] = self:selectBar() end
     if pick then
-        body_kids[#body_kids + 1] = Button:new({ label = pick.label or _("Move here"), icon = pick.icon or "move", variant = "primary", corners = "tb",
+        body_kids[#body_kids + 1] = Button:new({ label = pick.label or _("Move here"), icon = pick.icon or "move", variant = "primary",
             on_tap = function() pick.on_pick(self:dir()) end })
     end
     return Frame.page({

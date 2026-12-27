@@ -464,7 +464,7 @@ function Menu:row(item, w, h)
     local kids = {}
     if item.checked_func or item.checked ~= nil then
         local checked = item.checked_func and item.checked_func() or item.checked
-        kids[#kids + 1] = Panel:new({ shape = item.radio and "brackets" or "frame", width = Theme.px(22), height = Theme.px(22),
+        kids[#kids + 1] = Panel:new({ shape = item.radio and "brackets" or "box", width = Theme.px(22), height = Theme.px(22),
             child = checked and Icon:new({ name = "check", size = 16, color = on and "ink" or "muted" }) or Layout.Spacer:new({}) })
     end
     kids[#kids + 1] = Label:new({ text = textOf(item), kind = "label", color = on and "ink" or "muted", grow = true })

@@ -45,7 +45,7 @@ end)
 local CASES = {
     { "a tap on the avatar", "tap", function() return H.findWhere(function(e) return e.seed ~= nil end) end },
     { "a hold on the avatar", "hold", function() return H.findWhere(function(e) return e.seed ~= nil end) end },
-    { "a hold on the masthead", "hold", function() return H.findWhere(function(e) return e.shape == "chamfer" and e.on_hold and e.on_tap end) end },
+    { "a hold on the masthead", "hold", function() return H.findWhere(function(e) return e.outline == "frame" and e.on_hold and e.on_tap end) end },
     { "a hold on the progress bar", "hold", function() return H.findWhere(function(e) return e.shape == "none" and e.on_hold end) end },
     { "a hold on a launcher button", "hold", function() return H.find("HISTORY", nil, true) end },
 }
