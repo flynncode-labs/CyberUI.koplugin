@@ -40,9 +40,8 @@ function Button:kinds()
     return self.kind or "label", self.sub_kind or "micro"
 end
 
--- Width of the content plus padding.
-function Button:naturalWidth()
-    if self.width then return self.width end
+-- Width of the icon, label and small line, without padding.
+function Button:contentWidth()
     local th = Theme.get()
     local kind, sub_kind = self:kinds()
     local w = 0
@@ -51,8 +50,22 @@ function Button:naturalWidth()
     if self.icon then
         w = w + Theme.px(self.icon_size) + (self.label and th.space.s or 0)
     end
+    return w
+end
+
+-- Width of the content plus padding.
+function Button:naturalWidth()
+    if self.width then return self.width end
+    local th = Theme.get()
     local pad = self.variant:sub(1, 4) == "icon" and 0 or 2 * th.space.l
-    return math.max(w + pad, th.size.touch)
+    return math.max(self:contentWidth() + pad, th.size.touch)
+end
+
+-- The narrowest it can be with its text whole (the padding drawContent keeps).
+function Button:tightWidth()
+    local th = Theme.get()
+    local pad = self.variant:sub(1, 4) == "icon" and 0 or 2 * th.space.m
+    return math.max(self:contentWidth() + pad, th.size.touch)
 end
 
 -- Buttons are at least one touch target tall.

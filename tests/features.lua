@@ -1,6 +1,6 @@
 -- The data behind the newer features, on KOReader's real code with throwaway
 -- settings: the launcher list, the library start folder, the reading status
--- marks and the cover stretch default.
+-- marks, the cover stretch default and the library's layout.
 -- Run: cd <emulator>/koreader && ./luajit <repo>/tests/features.lua <repo>
 
 local REPO = arg[1] or "."
@@ -1669,6 +1669,202 @@ do
     p:paint(pb, 0, 0)
     pb:free()
     Kit.ok(rawget(p, "v") == nil, "painting a bar leaves nothing on it but its place")
+end
+
+-- the library's layout: breadcrumbs only inside folders, filters that fit any
+-- width and text size, and tiles that keep step whatever their titles are
+do
+    local BookTile = require("cyberui/ui/booktile")
+    local Books = require("cyberui/data/books")
+    local Data = require("cyberui/data/library")
+    local Files = require("cyberui/data/files")
+    local FilterBar = require("cyberui/ui/filterbar")
+    local I18n = require("cyberui/gettext")
+    local Lib = require("cyberui/screens/library")
+    local Text = require("cyberui/gfx/text")
+    local W, H = Kit.Screen:getWidth(), Kit.Screen:getHeight()
+
+    -- every element under `el` for which `test` holds
+    local function collect(el, test, out)
+        out = out or {}
+        if test(el) then out[#out + 1] = el end
+        for _i, c in ipairs(el.children or {}) do collect(c, test, out) end
+        return out
+    end
+    local function show(s)
+        local root = s:build({ w = W, h = H })
+        root:layout(W, H)
+        local bb = Kit.canvas()
+        root:paint(bb, 0, 0)
+        bb:free()
+        return root
+    end
+    local function crumbs(root) return collect(root, function(e) return e.kind == "mono_small" and e.label ~= nil end) end
+    local function grid(root) return collect(root, function(e) return e.ncols ~= nil end)[1] end
+    local function bar(root) return collect(root, function(e) return e.chips ~= nil end)[1] end
+
+    -- breadcrumbs
+    local home = Data.home()
+    local s = Lib:new({})
+    local root = show(s)
+    local root_y = bar(root).y
+    Kit.ok(#crumbs(root) == 0, "the top of the library has no breadcrumbs")
+    local sub = Data.list(home).folders[1]
+    if sub then
+        s.trail[2] = sub.path
+        root = show(s)
+        local found = crumbs(root)
+        Kit.ok(#found == 2 and found[2].label == Files.name(sub.path), "inside a folder the breadcrumbs show the way")
+        Kit.ok(bar(root).y > root_y, "the filters sit higher at the top than inside a folder")
+        local hit = found[1].on_tap and root:hit(found[1].x + 2, found[1].y + 2, "on_tap")
+        Kit.ok(hit == found[1], "the first breadcrumb takes a tap")
+        if hit then hit.on_tap() end
+        Kit.ok(#s.trail == 1 and #crumbs(show(s)) == 0, "it goes back to the top, where the breadcrumbs go away")
+        s.trail[2] = sub.path
+        Kit.ok(s:onBack() and #s.trail == 1 and not s:onBack(), "Back goes up a folder, then leaves")
+        -- a trail too long for the row keeps its end
+        for i = 2, 12 do s.trail[i] = home .. "/A folder with quite a long name " .. i end
+        s.source = function() return {}, {}, "Deep", nil end
+        found = crumbs(show(s))
+        Kit.ok(#found < 12 and found[#found].label:match("12$") ~= nil, "a deep trail keeps the folder shown")
+    end
+    local pick = Lib:new({ dir = home, pick = { title = "Pick", on_pick = function() end } })
+    Kit.ok(#crumbs(show(pick)) == 1, "the folder picker names the folder it is in, at the top too")
+
+    -- the filters count what they show
+    s = Lib:new({})
+    s.trail = nil
+    s.source = function() return {}, Data.all(), "All", nil end
+    root = show(s)
+    for _i, chip in ipairs(bar(root).chips) do
+        chip.on_tap()
+        show(s)
+        Kit.ok(tonumber(chip.sub) == #s.items, "the count on " .. chip.label .. " is what it shows")
+    end
+
+    -- the filters at any width, text size and language: whole, inside, apart
+    local bad = {}
+    for _i, lang in ipairs({ "en", "de", "el", "ru" }) do
+        I18n.use(lang ~= "en" and lang or nil)
+        for _j, scale in ipairs({ 0.8, 1, 1.4 }) do
+            Settings.set("text_scale", scale)
+            Theme.refresh()
+            for _k, width in ipairs({ Theme.px(220), Theme.px(320), Theme.px(564), Theme.px(900) }) do
+                local b = Lib.filterRow({ filter = "all" }, { all = 1234, reading = 12, unread = 1200, done = 22 })
+                for _l, chip in ipairs(b.chips) do chip.label = I18n(({ "All", "Reading", "Unread", "Done" })[_l]) end
+                b:layout(width)
+                local bb = Kit.canvas(math.max(1, width), math.max(1, b.h))
+                b:paint(bb, 0, 0)
+                bb:free()
+                local all = {}
+                for _l, e in ipairs(b.chips) do all[#all + 1] = e end
+                for _l, e in ipairs(b.switch) do all[#all + 1] = e end
+                local ok = true
+                for i, e in ipairs(all) do
+                    if e.x < 0 or e.x + e.w > width or e.y + e.h > b.h then ok = false end
+                    if e.w < math.min(width, Theme.px(40)) then ok = false end
+                    for j = i + 1, #all do
+                        local o = all[j]
+                        if e.x < o.x + o.w and o.x < e.x + e.w and e.y < o.y + o.h and o.y < e.y + e.h then ok = false end
+                    end
+                    -- (a label wider than the whole bar can only be cut)
+                    if e.label and ((Text.width("label", e.label) > e.w - 2 * Theme.get().space.m and e.w < width)
+                        or Text.height("label") + Text.height("micro") > e.h) then ok = false end
+                end
+                if not ok then bad[#bad + 1] = lang .. "/" .. scale .. "/" .. width end
+            end
+        end
+    end
+    I18n.use(nil)
+    Settings.set("text_scale", nil)
+    Theme.refresh()
+    Kit.ok(#bad == 0, "the filters are whole at every width: " .. table.concat(bad, ", "))
+    local one = Lib.filterRow({ filter = "all" }, {})
+    one:layout(Theme.px(564))
+    Kit.ok(#one.children[1].children == 1, "on a reader's screen the filters and the view switch share a row")
+
+    -- tiles: long Czech titles, a word wider than the tile, no author
+    local books = {
+        a = { title = "Příliš žluťoučký kůň úpěl ďábelské ódy a ještě mnohem déle než se vejde", author = "Božena Němcová" },
+        b = { title = "Nejneobhospodařovávatelnějšími cestami", author = "Autor S Opravdu Dlouhým Příjmením" },
+        c = { title = "R.U.R." },
+    }
+    local info, state, badge = Books.info, Books.state, Books.badge
+    Books.info = function(p) return books[p] or info(p) end
+    Books.state = function(p) return books[p] and { status = "reading", percent = 0.4 } or state(p) end
+    Books.badge = function(p) if books[p] then return "40%", false end; return badge(p) end
+    local wrong = {}
+    for _i, scale in ipairs({ 0.8, 1, 1.4 }) do
+        Settings.set("text_scale", scale)
+        Theme.refresh()
+        for _j, size in ipairs({ "s", "m", "l", "xl" }) do
+            for _k, author in ipairs({ false, true }) do
+                local where = scale .. "/" .. size .. (author and "/author" or "")
+                local o = { lines = 2, author = author }
+                local w = Theme.px(require("cyberui/ui/cover").SIZES[size])
+                local extra, squeeze = BookTile.extra(o)
+                local h = math.floor(w * 1.72) + extra - squeeze
+                local cover_h, bar_y
+                for _l, id in ipairs({ "a", "b", "c", "folder" }) do
+                    local tile = id == "folder" and BookTile.folder({ name = books.a.title }, w, h, 3, nil, o) or BookTile.build(id, w, h, o)
+                    tile:layout(w, h)
+                    local bb = Kit.canvas(w, h)
+                    tile:paint(bb, 0, 0)
+                    bb:free()
+                    local cover, text, bar_el = tile.children[1], tile.children[2], tile.children[3]
+                    cover_h, bar_y = cover_h or cover.h, bar_y or bar_el.y
+                    if cover.h ~= cover_h or bar_el.y ~= bar_y or cover.h < w / 2 then wrong[#wrong + 1] = where .. " " .. id .. " out of step" end
+                    if bar_el.y + bar_el.h > h then wrong[#wrong + 1] = where .. " " .. id .. " too tall" end
+                    for _m, label in ipairs(text.children) do
+                        if label.y + label.h > bar_el.y or #label.shown > 2 then wrong[#wrong + 1] = where .. " " .. id .. " over the bar" end
+                        for _n, line in ipairs(label.shown) do
+                            if Text.width(label.kind, line) > w then wrong[#wrong + 1] = where .. " " .. id .. " too wide" end
+                        end
+                    end
+                    local want = (author and id ~= "folder" and books[id].author) and 2 or 1
+                    if #text.children ~= want then wrong[#wrong + 1] = where .. " " .. id .. " author" end
+                end
+            end
+        end
+    end
+    Settings.set("text_scale", nil)
+    Theme.refresh()
+    Books.info, Books.state, Books.badge = info, state, badge
+    Kit.ok(#wrong == 0, "tiles keep step and their text inside: " .. table.concat(wrong, ", "))
+
+    -- the second line of a title never costs a row of books
+    local Grid = require("cyberui/ui/grid")
+    local lost = {}
+    local extra, squeeze = BookTile.extra({ lines = 2 })
+    for height = Theme.px(200), Theme.px(900), 7 do
+        local cap = {}
+        for i, more in ipairs({ 0, extra }) do
+            local items = {}
+            for n = 1, 60 do items[n] = n end
+            local g = Grid:new({ items = items, ratio = 1.72, min_cell_w = Theme.px(120), row_gap = Theme.px(14), extra_h = more, squeeze = squeeze,
+                make = function() return require("cyberui/ui/layout").Spacer:new({}) end,
+                on_layout = function(c) cap[i] = c end })
+            g:layout(Theme.px(564), height)
+            if g.cell_h > height then lost[#lost + 1] = height .. " too tall" end
+        end
+        if cap[2] < cap[1] then lost[#lost + 1] = tostring(height) end
+    end
+    Kit.ok(#lost == 0, "two line titles keep as many books on a page: " .. table.concat(lost, ", "))
+
+    -- the author switch in System, Covers
+    local SettingsScreen = require("cyberui/screens/settings")
+    local screen = SettingsScreen:new({})
+    screen.section = "covers"
+    for _i, want in ipairs({ true, false }) do
+        local list = require("cyberui/ui/layout").Column:new({ children = SettingsScreen.covers(screen) })
+        list:layout(W, 4 * H)
+        local toggles = collect(list, function(e) return e.on_change ~= nil and e.on ~= nil end)
+        toggles[1].on_change(want)
+        Kit.ok(Settings.get("library_author") == want, "the author switch is kept: " .. tostring(want))
+        local g = grid(show(Lib:new({})))
+        Kit.ok(g ~= nil, "the library draws with authors " .. (want and "on" or "off"))
+    end
+    Settings.set("library_author", nil)
 end
 
 Kit.finish("features")

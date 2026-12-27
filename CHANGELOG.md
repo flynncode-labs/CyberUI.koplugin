@@ -8,6 +8,19 @@ versions marked *Prerelease* are test builds.
 
 ## [Unreleased]
 
+### Added
+
+- **Authors in the library's grid.** System, Covers, Author under titles; off by default.
+
+### Changed
+
+- **More room for books in the library.** The breadcrumbs show only inside folders, so the filters move up at the top of the library. On a narrow screen or with large text the filters shrink and wrap instead of running off the edge.
+- **Book and folder names take up to two lines** in the library's grid.
+
+### Fixed
+
+- **A long word ran past the edge** in texts of more than one line; it ends with an ellipsis now.
+
 ## [1.6.1] - 2026-12-25
 
 KOReader's text editor works again, search windows take taps with the keyboard open, and search results are clean.

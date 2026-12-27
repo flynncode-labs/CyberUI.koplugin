@@ -1,7 +1,7 @@
 -- The library explorer: the folders and books of the library (or a
 -- collection, or search results) as a paged grid or list, with reading-state
--- filters. Folders open in place, with a breadcrumb bar to go back up; tap a
--- book to read it, hold anything for its actions; "+ New" makes folders and
+-- filters. Folders open in place, with a breadcrumb bar inside them to go back
+-- up; tap a book to read it, hold anything for its actions; "+ New" makes folders and
 -- the menu (screens/libmenu.lua) holds sorting, grouping, filters, saved
 -- views and selecting. Grouped by author, series and so on, each group is a
 -- virtual folder. With `pick` it only shows folders, to choose where
@@ -15,6 +15,7 @@ local Button = require("cyberui/ui/button")
 local Cover = require("cyberui/ui/cover")
 local Collections = require("cyberui/data/collections")
 local Data = require("cyberui/data/library")
+local FilterBar = require("cyberui/ui/filterbar")
 local Files = require("cyberui/data/files")
 local Frame = require("cyberui/screens/frame")
 local Grid = require("cyberui/ui/grid")
@@ -26,6 +27,7 @@ local ListRow = require("cyberui/ui/listrow")
 local Panel = require("cyberui/ui/panel")
 local Screen = require("cyberui/screens/screen")
 local Settings = require("cyberui/settings")
+local Text = require("cyberui/gfx/text")
 local Theme = require("cyberui/theme")
 local _ = require("cyberui/gettext")
 
@@ -156,6 +158,12 @@ function Library:source()
     return folders, l.books, dir == home() and _("Library") or Files.name(dir), nil
 end
 
+-- Does the breadcrumb bar say anything? At the top it would only repeat the
+-- title; the folder picker's title is its question, so there it always shows.
+function Library:showsTrail()
+    return self.trail ~= nil and (#self.trail > 1 or self.params.pick ~= nil)
+end
+
 -- The breadcrumb bar: each folder of the trail from the library home.
 function Library:breadcrumbs()
     local th = Theme.get()
@@ -175,22 +183,23 @@ function Library:breadcrumbs()
     return Panel:new({ shape = "chamfer", corners = "r", cut = "cut_small", pad = { th.space.xs, th.space.s }, child = row })
 end
 
--- The filter chips, the extra filters button and the grid / list switch.
+-- The filter chips with their counts, and the grid / list switch.
 function Library:filterRow(counts)
-    local th = Theme.get()
-    local kids = {}
+    local chips = {}
+    -- (large text needs a taller chip, or the count would be left out)
+    local chip_h = math.max(Theme.px(46), Text.height("label") + Text.height("micro") + 2 * Theme.get().space.xs)
     for _i, f in ipairs(Data.FILTERS) do
-        kids[#kids + 1] = Button:new({
+        chips[#chips + 1] = Button:new({
             label = FILTER_NAMES[f], sub = tostring(counts[f] or 0), variant = f == self.filter and "chip_on" or "chip",
-            height = Theme.px(46), on_tap = function() self.filter = f; self.page = 1; App.update() end,
+            height = chip_h, on_tap = function() self.filter = f; self.page = 1; App.update() end,
         })
     end
-    kids[#kids + 1] = Layout.Spacer:new({ grow = true })
     local grid = Settings.get("library_view", "grid") == "grid"
     local function view(v) return function() Settings.save("library_view", v); self.page = 1; App.render("ui") end end
-    kids[#kids + 1] = Button:new({ icon = "grid", variant = grid and "icon_on" or "icon", width = Theme.px(40), height = Theme.px(40), on_tap = view("grid") })
-    kids[#kids + 1] = Button:new({ icon = "list", variant = grid and "icon" or "icon_on", width = Theme.px(40), height = Theme.px(40), on_tap = view("list") })
-    return Layout.Row:new({ gap = th.space.s, children = kids })
+    return FilterBar:new({ chips = chips, switch = {
+        Button:new({ icon = "grid", variant = grid and "icon_on" or "icon", width = Theme.px(40), height = Theme.px(40), on_tap = view("grid") }),
+        Button:new({ icon = "list", variant = grid and "icon" or "icon_on", width = Theme.px(40), height = Theme.px(40), on_tap = view("list") }),
+    } })
 end
 
 -- The menu (sort, group, filters, views, jump, select, trash).
@@ -294,6 +303,12 @@ function Library:tapBook(p)
     end
 end
 
+-- What a tile shows under its cover: two lines of title, and the author when
+-- the reader wants it.
+local function tileText()
+    return { lines = 2, author = Settings.get("library_author", false) }
+end
+
 -- One grid cell or list row for a folder or a book.
 function Library:cell(item, w, h, as_list)
     if item.folder then
@@ -306,9 +321,9 @@ function Library:cell(item, w, h, as_list)
                 height = h, on_tap = open, on_hold = hold })
         end
         local inside = not f.virtual and Data.list(path).books
-        local tile = BookTile.folder(f, w, h, f.virtual and f.count or #inside, open, f.virtual and f.first or inside[1])
-        tile.on_hold = hold
-        return tile
+        local o = tileText()
+        o.on_tap, o.on_hold = open, hold
+        return BookTile.folder(f, w, h, f.virtual and f.count or #inside, f.virtual and f.first or inside[1], o)
     end
     local p = item.path
     local open, hold = function() self:tapBook(p) end, function() Actions.bookSheet(p) end
@@ -319,10 +334,10 @@ function Library:cell(item, w, h, as_list)
             value = self.selecting and (on and _("[X]") or _("[ ]")) or Books.badge(p),
             value_color = on and "accent" or nil, height = h, on_tap = open, on_hold = hold })
     end
-    if self.selecting then
-        return BookTile.build(p, w, h, { on_tap = open, on_hold = hold, badge = on and _("PICKED") or _("TAP"), badge_on = on })
-    end
-    return BookTile.build(p, w, h, { on_tap = open, on_hold = hold })
+    local o = tileText()
+    o.on_tap, o.on_hold = open, hold
+    if self.selecting then o.badge, o.badge_on = on and _("PICKED") or _("TAP"), on end
+    return BookTile.build(p, w, h, o)
 end
 
 -- Extra row above the grid (search uses it for the query field).
@@ -383,15 +398,17 @@ function Library:build()
     local body_kids = {}
     local top = self:topRow()
     if top then body_kids[#body_kids + 1] = top end
-    if self.trail then body_kids[#body_kids + 1] = self:breadcrumbs() end
+    if self:showsTrail() then body_kids[#body_kids + 1] = self:breadcrumbs() end
     if not pick then body_kids[#body_kids + 1] = self:filterRow(counts) end
     if #items == 0 then
         local empty = pick and _("No folders here. Make one with + Folder, or move it here.")
             or self.params.query and _("NO MATCHES") or _("Nothing here yet. Copy books in, or make a folder with + New.")
         body_kids[#body_kids + 1] = Label:new({ grow = true, text = empty, kind = "body", color = "muted", align = "center", lines = 3 })
     else
+        local extra, squeeze = 0, 0
+        if not as_list then extra, squeeze = BookTile.extra(tileText()) end
         body_kids[#body_kids + 1] = Grid:new({
-            grow = true, items = items, page = self.page, paged = true,
+            grow = true, items = items, page = self.page, paged = true, extra_h = extra, squeeze = squeeze,
             cols = as_list and 1 or nil, min_cell_w = Theme.px(Cover.SIZES[Settings.get("cover_size", "m")] or 120), cell_h = as_list and Theme.px(56) or nil, ratio = 1.72,
             row_gap = as_list and 0 or th.space.l,
             make = function(item, w, h) return self:cell(item, w, h, as_list) end,

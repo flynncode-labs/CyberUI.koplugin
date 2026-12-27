@@ -358,7 +358,8 @@ local function wrapNow(spec, s, max_w, max_lines)
             if measure(spec, try) <= max_w then
                 line = try
             else
-                if line ~= "" then lines[#lines + 1] = line end
+                -- (a word alone can be wider than the line)
+                if line ~= "" then lines[#lines + 1] = fit(spec, line, max_w) end
                 line = word
             end
         end

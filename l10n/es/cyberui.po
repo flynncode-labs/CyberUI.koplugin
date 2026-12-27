@@ -2454,6 +2454,14 @@ msgid "SIZE IN THE LIBRARY"
 msgstr "TAMAÑO EN LA BIBLIOTECA"
 
 #: cyberui/screens/settings.lua
+msgid "Author under titles"
+msgstr "Autor bajo los títulos"
+
+#: cyberui/screens/settings.lua
+msgid "In the library's grid; a page may hold fewer books"
+msgstr "En la cuadrícula de la biblioteca; puede que quepan menos libros por página"
+
+#: cyberui/screens/settings.lua
 msgid "Stretch covers"
 msgstr "Estirar portadas"
 

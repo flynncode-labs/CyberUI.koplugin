@@ -1,7 +1,9 @@
 -- A paged grid: fills its box with as many equal cells as fit, shows one page
 -- of `items` and reports how many fit (on_layout) so the screen can page.
 -- Columns are fixed by `cols`, or as many as fit cells `min_cell_w` wide.
--- One column makes it a paged list.
+-- One column makes it a paged list. Cells that want `extra_h` more than their
+-- ratio gives get it from the room the rows leave over; up to `squeeze` of it
+-- may be missing before a row is given up.
 
 local Element = require("cyberui/ui/element")
 local Theme = require("cyberui/theme")
@@ -23,6 +25,13 @@ function Grid:layout(w, h)
         cols = cols + 1
         cell_w = math.floor((self.w - gap * (cols - 1)) / cols)
         cell_h = math.floor(cell_w * (self.ratio or 1.5))
+    end
+    local extra = self.extra_h or 0
+    if extra > 0 and cell_h <= self.h then
+        local least = cell_h + extra - math.min(extra, self.squeeze or 0)
+        local fit_rows = math.max(1, math.floor((self.h + row_gap) / (least + row_gap)))
+        local room = math.floor((self.h + row_gap) / fit_rows) - row_gap
+        cell_h = math.max(cell_h, math.min(cell_h + extra, room))
     end
     self.ncols = cols
     local rows = math.max(1, math.floor((self.h + row_gap) / (cell_h + row_gap)))
