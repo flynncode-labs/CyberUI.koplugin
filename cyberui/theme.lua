@@ -5,6 +5,7 @@
 local Device = require("device")
 local Font = require("ui/font")
 local Color = require("cyberui/theme/color")
+local Eink = require("cyberui/theme/eink")
 local Paths = require("cyberui/paths")
 local Registry = require("cyberui/theme/registry")
 local Settings = require("cyberui/settings")
@@ -49,15 +50,12 @@ function Theme.px(n)
     return Screen:scaleBySize(n)
 end
 
--- Work out every role, size and face for the current settings.
-local function resolve()
-    local style = Registry.style(Settings.get("style", "cyberdeck"))
-    local scheme = Registry.scheme(Settings.get("scheme", "mono"))
-    local palette = Theme.paintsDark() and scheme.dark or scheme.light
-    local colour = Screen:isColorEnabled() and true or false
-
-    -- the colours as the screen shows them, so contrast is judged on what is seen
-    local seen = {}
+-- A scheme's palette (its light or dark one) as { role = {r, g, b} } the way
+-- this screen shows it: on a screen without colour its greys, and for a scheme
+-- made of colours those greys set apart again (see theme/eink.lua). The scheme
+-- itself, and the reader's own colours, stay as they are.
+function Theme.seen(scheme, palette)
+    local seen, colour = {}, Screen:isColorEnabled()
     for role, hex in pairs(palette) do
         local rgb = Color.parse(hex)
         if not colour then
@@ -66,6 +64,18 @@ local function resolve()
         end
         seen[role] = rgb
     end
+    return (colour or scheme.grey) and seen or Eink.adapt(seen)
+end
+
+-- Work out every role, size and face for the current settings.
+local function resolve()
+    local style = Registry.style(Settings.get("style", "cyberdeck"))
+    local scheme = Registry.scheme(Settings.get("scheme", "mono"))
+    local palette = Theme.paintsDark() and scheme.dark or scheme.light
+    local colour = Screen:isColorEnabled() and true or false
+
+    -- the colours as the screen shows them, so contrast is judged on what is seen
+    local seen = Theme.seen(scheme, palette)
     seen.on_accent = Color.readableOn(seen.accent, seen.bg, seen.ink, { 0, 0, 0 }, { 255, 255, 255 })
     seen.on_accent2 = Color.readableOn(seen.accent2, seen.bg, seen.ink, { 0, 0, 0 }, { 255, 255, 255 })
     seen.on_ink = seen.bg

@@ -13,6 +13,9 @@ versions marked *Prerelease* are test builds.
 - **Authors in the library's grid.** System, Covers, Author under titles; off by default.
 - **Book badges**, in System, Covers: Off, Started and done (the default), or All, with unread.
 - **Covers that fill their frame without distortion.** System, Covers, Fit in the frame: Whole cover, Fill and crop, or Stretch. Your Stretch covers choice is kept, and a book's own page always shows the whole cover unless you stretch it.
+- **Three new layouts for the top bar.** System, Home, Top bar: Compact (one line with small gauges), HUD (joined cells, a dark label over each value) and Terminal (an inverted strip with a prompt), each shown as it would look. Legacy is the bar as it was and stays the default. Your readouts, their order and your tag are the same in all of them.
+- **As many readouts as fit.** The new layouts have no limit of six: the last ones wait when there is no room, the bar counts them ("+2") and the editor says which they are.
+- **Seven more readouts:** daily goal, Wi-Fi signal, IP address, SSH server, WireGuard, frontlight warmth and the device's name. Network ones tell the state of this device, not whether it can be reached from outside; a "?" means the device does not say.
 
 ### Changed
 
@@ -20,9 +23,11 @@ versions marked *Prerelease* are test builds.
 - **Book and folder names take up to two lines** in the library's grid.
 - **Progress sits on the cover.** A started book carries a small bar with the percentage along its cover's bottom edge, instead of a line under every title. Books you have not started have clean covers.
 - **Unread books say UNREAD, not NEW**, on home, in a book's details and in the All, with unread badges.
+- **Switches that are off are hollow** on screens without colour, so on and off differ by more than their side.
 
 ### Fixed
 
+- **Colour schemes on screens without colour** lost their quiet text, dividers, soft buttons or a bright accent among similar greys. The greys are set apart now; Mono, Graphite and your saved colours are unchanged, and a colour scheme in use shows in the list.
 - **A long word ran past the edge** in texts of more than one line; it ends with an ellipsis now.
 
 ## [1.6.1] - 2026-12-25

@@ -1,40 +1,64 @@
-# Předání: issue #3, průběh čtení a odznaky na obálkách
+# Předání: issue #4, horní lišta 2.0 a motivy pro e-ink
 
-**Stav:** hotovo, na pokyn Flynna sloučeno do `main` přes PR #7. Felix schválil revizi `a8f33cb` bez výhrad (testy sám neopakoval). Na Apollu nenasazeno ani nezkoušeno, stejně jako issues #1 a #2.
+**Stav:** hotovo ve větvi `claude/cranky-cori-105a8e`, PR do `main`. Nesloučeno, na Apollu nenasazeno ani nezkoušeno (stejně jako #1 až #3; při práci nebyl v síti).
 
 ## Změny
 
-- `cyberui/ui/cover.lua`: rozečtená kniha má na spodním okraji obálky proužek s ukazatelem a procenty. Titulní karta kvůli němu posune název a autora výš. Odznak HOLD je jen obrys.
-- `cyberui/ui/booktile.lua`: zmizela čárka pod názvem, její místo dostala obálka. Stejná dlaždice je i v ročním cíli (LOG).
-- `cyberui/data/books.lua`: `badge`, `progress` a `mark` (text pro seznam) se řídí nastavením `book_badges`. `statusText` pro domovskou obrazovku na něm nezávisí. `status` a `state`, tedy filtry a statistiky, jsou beze změny.
-- `cyberui/screens/settings.lua`: System → Covers → Book badges:
-  - **Off**: obálky i seznam bez značek a bez průběhu,
-  - **Started and done** (výchozí): průběh, DONE a HOLD,
-  - **All, with unread**: navíc UNREAD, a READING u rozečtené knihy bez průběhu.
-- Nepřečtená kniha se jmenuje UNREAD místo NEW i na domovské obrazovce a v detailu.
-- Odznaky PICKED a TAP při výběru na nastavení nezávisí.
+- `cyberui/ui/statusrow.lua` (nový): lišta jako jeden prvek ve čtyřech rozloženích, `legacy`, `compact`, `hud`, `terminal`. Změří údaje, a když se nevejdou, vynechá poslední a napíše jejich počet („+2“). Dlouhý tag nebo jméno zkrátí. Legacy zůstává výchozí, má dál strop šest a počet vynechaných ukazuje jen editor.
+- `cyberui/ui/statusbar.lua`: údaje, výběr rozložení (`topbar_layout`), minutové tikání. Uložené `topbar` a `topbar_tag` se nemění.
+- `cyberui/data/netstate.lua` (nový): signál, IP, SSH, WireGuard a jméno zařízení z `/proc`, `/sys` a `getifaddrs`. Nespouští shell a nic neposílá do sítě.
+- `cyberui/screens/topbar.lua`: výběr rozložení se skutečnými lištami jako náhledem, stránkování, označení „NO ROOM“ u údajů, které se nevešly.
+- `cyberui/theme/eink.lua` (nový), `theme.lua`, `theme/registry.lua`: rozestup šedí u barevných motivů na displeji bez barev.
+- `cyberui/ui/controls.lua`: na displeji bez barev má vypnutý přepínač jen obrys.
 - Překlady do všech deseti jazyků.
 
-## Odloženo: skutečné NEW podle data přidání
+## Co nové údaje znamenají
 
-CoverBrowser ukládá jen `filemtime` a ten zadání jako zdroj zakazuje. CyberUI vlastní záznam o prvním spatření knihy nemá. Potřeboval by nový datový model: seznam známých knih, jednorázové označení celé stávající knihovny za starou a sledování přesunů a přejmenování. Patří do samostatného issue, pokud o to Flynn bude stát.
+| Údaj | Zdroj | Neznámý stav |
+|---|---|---|
+| SSH server | naslouchající port 22, 2222 nebo port z KOReaderu v `/proc/net/tcp` a `tcp6`, bez ohledu na to, kdo server spustil; loopback se nepočítá | `?` |
+| WireGuard | rozhraní typu wireguard nebo `wg*` v `/sys/class/net`: UP, DOWN, OFF | `?` |
+| Signál Wi-Fi | `/proc/net/wireless`, jinak na Kindlu `signalStrength` od wifid; drží se 30 s | údaj zmizí |
+| IP | adresa rozhraní Wi-Fi | údaj zmizí |
+| Teplota světla, jméno, cíl | KOReader, jádro, statistiky | údaj zmizí |
+
+- Je to stav v zařízení, ne dostupnost zvenku. Rozpoznává se port, ne program za ním.
+- Server SSH na jiném portu a WireGuard bez vlastního síťového rozhraní (celý v programu) se ukážou jako OFF.
+- Každou minutu se čte i IP, SSH a WireGuard; lišta se překreslí jen při změně. Signál sám překreslení nevyvolá, leda když zmizí nebo se objeví.
+- SSID se v liště nezobrazuje, je v diagnostice.
+
+## Audit motivů v 16 šedích
+
+| Motiv | Zjištění | Úprava |
+|---|---|---|
+| Mono, Graphite | v pořádku, světlý i tmavý | žádná |
+| Neon, Amber | tmavý: tichý text skoro jako běžný (1,7 a 1,2 : 1), linky slabé | ano |
+| Synthwave | světlý: akcent 3,5 : 1, měkká tlačítka splývají; tmavý: tichý text 1,45 : 1 | ano |
+| Terminal | světlý: měkká tlačítka splývají; tmavý: tichý text 1,4 : 1 | ano |
+| Bloodline | tmavý: akcent 3,3 : 1 | ano |
+| Custom | světlý akcent (žlutá) 1,6 : 1, tedy nečitelný | ano, uložená barva zůstává |
+
+Po úpravě vycházejí barevné motivy ve světlém režimu skoro stejně jako Graphite. Nabídka na mono displeji je proto dál jen Mono a Graphite, plus motiv, který je právě zapnutý. Další motivy jsem nepřidával. Stavy (vybráno, vypnuto, průběh, odznaky, grafy) se liší výplní, obrysem, šrafou nebo textem; jediná slabina byl přepínač.
 
 ## Ověření
 
-KOReader nightly v2026.07.2-451 pro macOS, bez okna. Na Apollu neověřeno, `luacheck` lokálně není.
+KOReader nightly v2026.07.2-451 pro macOS, bez okna, displej bez barev.
 
-- r1 #3 | T2: stavy knih × nastavení, dlaždice, obrazovky, uložení | sady widgets, screens, features, typing, stats, install: 1137 PASS / 0 FAIL; lint a překlady 0 problémů | bugs 0
-- `tests/e2e/badges.lua` (1272 × 1696): 17 z 17. Scénář otevře knihu, posune se v ní, vrátí se a průběh je na obálce. Volby vybírá klepnutím a kontroluje zápis do souboru. Dva předchozí pokusy selhaly kvůli chybám ve scénáři (knihy mimo první stránku, špatný očekávaný počet), ne v pluginu.
-- `librarylayout.lua` 14 z 14, `coverfit.lua` 8 z 8.
-- Prohlédnuté snímky: mřížka, seznam, výběr, Fill, karty, ASCII v nočním režimu, nastavení, domů. Výběr v `docs/issue-3/`.
+- r1 #4 | T2: rozložení × počet údajů × dlouhý tag, stav sítě, šedé motivů | widgets, screens, features, typing, stats, install: 2152 PASS / 0 FAIL; lint a překlady 0 problémů | bugs 0
+- `tests/e2e/topbar.lua` (1272 × 1696): 23 z 23. Rozložení, přesun a přidání údaje klepáním, zápis do souboru, tikání hodin.
+- `tests/e2e/topbarlooks.lua`: 5 z 5, noční režim a motivy.
+- Čtení SSH a jména prošlo i na skutečných souborech z Artemis (Ubuntu). Hodnoty na snímcích (CPU, SSH, WG…) jsou v testu dosazené.
+- Neověřeno: Apollo, tedy hlavně signál z wifid, `apollo-ssh` a WireGuard; `luacheck` lokálně není.
 
-KOReader pro testy je na Aresu v `~/Flynncode/CyberUI.koplugin/tests/emulator` (mimo git, návod v jeho `README.md`).
+Snímky v `docs/issue-4/`. KOReader pro testy je na Aresu v `~/Flynncode/CyberUI.koplugin/tests/emulator` (mimo git, návod v jeho `README.md`).
 
 ## Zkouška na Apollu
 
-1. Knihovna: nepřečtené knihy mají čistou obálku, rozečtené proužek s procenty, dočtené DONE, odložené HOLD.
-2. Proužek je na e-inku čitelný i na tmavé obálce.
-3. Otevři knihu, posuň se o kus a vrať se do knihovny: procenta se změnila.
-4. System → Covers → Book badges: vyzkoušej všechny tři volby, poslední musí přežít restart KOReaderu.
-5. Z issue #2: Fit in the frame → Fill and crop vyplní rámeček bez deformace, detail knihy ukáže celou obálku.
-6. Z issue #1: nahoře v knihovně nejsou drobečky, ve složce ano. Author under titles přidá autora pod název.
+1. Po instalaci vypadá lišta jako dřív a má stejné údaje i tag.
+2. System → Home → Top bar: vyzkoušej Compact, HUD a Terminal. Údaje a tag zůstávají, volba přežije restart KOReaderu.
+3. Přidej SSH server: při zapnutém `apollo-ssh` ukazuje `:22`, po vypnutí do minuty OFF.
+4. Přidej WireGuard, signál a IP a porovnej je se skutečností. Když signál chybí, wifid ho na PW6 nedává.
+5. Zapni všechno: lišta nic neořízne, ukáže „+N“ a editor označí, co se nevešlo.
+6. Nech domovskou obrazovku pár minut ležet: překresluje se jen lišta, nejvýš jednou za minutu.
+7. Noční režim a Graphite: lišta, přepínače i vybrané záložky jsou čitelné.
+8. Z #1 až #3: knihovna bez drobečků nahoře, Fill and crop bez deformace, proužek průběhu na obálkách.

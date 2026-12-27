@@ -13,7 +13,7 @@ local Fullpage = {}
 function Fullpage.room(footer_rows)
     local Theme = require("cyberui/theme")
     local th = Theme.get()
-    return Screen:getHeight() - 2 * th.space.s - (4 + (footer_rows or 0)) * th.size.touch - (2 + (footer_rows or 0)) * th.space.m
+    return Screen:getHeight() - require("cyberui/ui/statusbar").extraHeight() - 2 * th.space.s - (4 + (footer_rows or 0)) * th.size.touch - (2 + (footer_rows or 0)) * th.space.m
 end
 
 -- The page from { title, path, on_back, actions = { buttons }, rows = { elements },

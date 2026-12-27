@@ -67,13 +67,15 @@ function Registry.scheme(id)
 end
 
 -- Ids and names of the schemes to offer, in menu order: on a screen without
--- colour only the grey ones (colours would just turn into greys there).
+-- colour only the grey ones (colours would just turn into greys there), and the
+-- one in use whatever it is, so the choice made elsewhere can be seen.
 function Registry.schemeList()
     local colour = require("device").screen:isColorEnabled()
+    local used = Settings.get("scheme", "mono")
     local list = {}
     for _i, id in ipairs(Registry.SCHEMES) do
         local s = Registry.scheme(id)
-        if s and (colour or s.grey) then list[#list + 1] = { id = id, name = s.name } end
+        if s and (colour or s.grey or id == used) then list[#list + 1] = { id = id, name = s.name } end
     end
     return list
 end

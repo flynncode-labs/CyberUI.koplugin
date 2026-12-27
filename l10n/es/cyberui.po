@@ -937,7 +937,7 @@ msgstr "TOCA UNA ENTRADA PARA USARLA. MANTÉN PULSADO UN SUBMENÚ PARA USAR EL M
 msgid "Nothing to show here yet."
 msgstr "Aún no hay nada que mostrar aquí."
 
-#: cyberui/menu.lua cyberui/screens/launcher.lua cyberui/screens/settings.lua
+#: cyberui/menu.lua cyberui/screens/launcher.lua cyberui/screens/settings.lua cyberui/screens/topbar.lua
 msgid "PAGE"
 msgstr "PÁGINA"
 
@@ -1253,11 +1253,11 @@ msgstr "DIR"
 msgid "WI-FI"
 msgstr "WI-FI"
 
-#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua
+#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua cyberui/ui/statusbar.lua
 msgid "ON"
 msgstr "ON"
 
-#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua
+#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua cyberui/ui/statusbar.lua
 msgid "OFF"
 msgstr "OFF"
 
@@ -2635,7 +2635,7 @@ msgstr "Portadas recientes"
 msgid "Cover size in the recent list on home"
 msgstr "Tamaño de portada en la lista de recientes del inicio"
 
-#: cyberui/screens/settings.lua
+#: cyberui/screens/settings.lua cyberui/ui/statusbar.lua
 msgid "Daily goal"
 msgstr "Meta diaria"
 
@@ -2928,6 +2928,14 @@ msgid "NO SIGNAL"
 msgstr "SIN SEÑAL"
 
 #: cyberui/screens/topbar.lua
+msgid "NO ROOM // %s"
+msgstr "SIN ESPACIO // %s"
+
+#: cyberui/screens/topbar.lua
+msgid "LAYOUT"
+msgstr "DISEÑO"
+
+#: cyberui/screens/topbar.lua
 msgid "Tag"
 msgstr "Etiqueta"
 
@@ -2938,6 +2946,10 @@ msgstr "Etiqueta de la barra superior"
 #: cyberui/screens/topbar.lua
 msgid "SHOWN %d/%d"
 msgstr "MOSTRADOS %d/%d"
+
+#: cyberui/screens/topbar.lua
+msgid "The bar is full: the last readouts wait until there is room. Move up the ones you need."
+msgstr "La barra está llena: los últimos indicadores esperan a que haya sitio. Sube los que necesites."
 
 #: cyberui/screens/topbar.lua
 msgid "AVAILABLE"
@@ -3822,6 +3834,22 @@ msgid "RECOVERED"
 msgstr "RECUPERADO"
 
 #: cyberui/ui/statusbar.lua
+msgid "Legacy"
+msgstr "Clásico"
+
+#: cyberui/ui/statusbar.lua
+msgid "Compact"
+msgstr "Compacto"
+
+#: cyberui/ui/statusbar.lua
+msgid "HUD"
+msgstr "HUD"
+
+#: cyberui/ui/statusbar.lua
+msgid "Terminal"
+msgstr "Terminal"
+
+#: cyberui/ui/statusbar.lua
 msgid "Clock"
 msgstr "Reloj"
 
@@ -3860,6 +3888,38 @@ msgstr "Almacenamiento"
 #: cyberui/ui/statusbar.lua
 msgid "Uptime"
 msgstr "Tiempo activo"
+
+#: cyberui/ui/statusbar.lua
+msgid "Wi-Fi signal"
+msgstr "Señal Wi-Fi"
+
+#: cyberui/ui/statusbar.lua
+msgid "IP address"
+msgstr "Dirección IP"
+
+#: cyberui/ui/statusbar.lua
+msgid "SSH server"
+msgstr "Servidor SSH"
+
+#: cyberui/ui/statusbar.lua
+msgid "WireGuard"
+msgstr "WireGuard"
+
+#: cyberui/ui/statusbar.lua
+msgid "DOWN"
+msgstr "CAÍDO"
+
+#: cyberui/ui/statusbar.lua
+msgid "UP"
+msgstr "ACTIVO"
+
+#: cyberui/ui/statusbar.lua
+msgid "Frontlight warmth"
+msgstr "Calidez de la luz"
+
+#: cyberui/ui/statusbar.lua
+msgid "Device name"
+msgstr "Nombre del dispositivo"
 
 #: cyberui/ui/twinswitch.lua
 msgid "%s is not installed yet. Tap to get it."

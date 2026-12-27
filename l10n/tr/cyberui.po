@@ -937,7 +937,7 @@ msgstr "KULLANMAK İÇİN BİR ÖĞEYE DOKUN. ALT MENÜNÜN KENDİSİNİ KULLANM
 msgid "Nothing to show here yet."
 msgstr "Burada henüz gösterilecek bir şey yok."
 
-#: cyberui/menu.lua cyberui/screens/launcher.lua cyberui/screens/settings.lua
+#: cyberui/menu.lua cyberui/screens/launcher.lua cyberui/screens/settings.lua cyberui/screens/topbar.lua
 msgid "PAGE"
 msgstr "SAYFA"
 
@@ -1253,11 +1253,11 @@ msgstr "ADRES"
 msgid "WI-FI"
 msgstr "WI-FI"
 
-#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua
+#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua cyberui/ui/statusbar.lua
 msgid "ON"
 msgstr "AÇIK"
 
-#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua
+#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua cyberui/ui/statusbar.lua
 msgid "OFF"
 msgstr "KAPALI"
 
@@ -2635,7 +2635,7 @@ msgstr "Son kapaklar"
 msgid "Cover size in the recent list on home"
 msgstr "Ana sayfadaki son kitaplar listesinde kapak boyutu"
 
-#: cyberui/screens/settings.lua
+#: cyberui/screens/settings.lua cyberui/ui/statusbar.lua
 msgid "Daily goal"
 msgstr "Günlük hedef"
 
@@ -2928,6 +2928,14 @@ msgid "NO SIGNAL"
 msgstr "SİNYAL YOK"
 
 #: cyberui/screens/topbar.lua
+msgid "NO ROOM // %s"
+msgstr "YER YOK // %s"
+
+#: cyberui/screens/topbar.lua
+msgid "LAYOUT"
+msgstr "DÜZEN"
+
+#: cyberui/screens/topbar.lua
 msgid "Tag"
 msgstr "Etiket"
 
@@ -2938,6 +2946,10 @@ msgstr "Üst çubuk etiketi"
 #: cyberui/screens/topbar.lua
 msgid "SHOWN %d/%d"
 msgstr "GÖSTERİLEN %d/%d"
+
+#: cyberui/screens/topbar.lua
+msgid "The bar is full: the last readouts wait until there is room. Move up the ones you need."
+msgstr "Çubuk dolu: son göstergeler yer açılana kadar bekler. Gerekenleri yukarı taşıyın."
 
 #: cyberui/screens/topbar.lua
 msgid "AVAILABLE"
@@ -3822,6 +3834,22 @@ msgid "RECOVERED"
 msgstr "KURTARILDI"
 
 #: cyberui/ui/statusbar.lua
+msgid "Legacy"
+msgstr "Klasik"
+
+#: cyberui/ui/statusbar.lua
+msgid "Compact"
+msgstr "Kompakt"
+
+#: cyberui/ui/statusbar.lua
+msgid "HUD"
+msgstr "HUD"
+
+#: cyberui/ui/statusbar.lua
+msgid "Terminal"
+msgstr "Terminal"
+
+#: cyberui/ui/statusbar.lua
 msgid "Clock"
 msgstr "Saat"
 
@@ -3860,6 +3888,38 @@ msgstr "Depolama"
 #: cyberui/ui/statusbar.lua
 msgid "Uptime"
 msgstr "Çalışma süresi"
+
+#: cyberui/ui/statusbar.lua
+msgid "Wi-Fi signal"
+msgstr "Wi-Fi sinyali"
+
+#: cyberui/ui/statusbar.lua
+msgid "IP address"
+msgstr "IP adresi"
+
+#: cyberui/ui/statusbar.lua
+msgid "SSH server"
+msgstr "SSH sunucusu"
+
+#: cyberui/ui/statusbar.lua
+msgid "WireGuard"
+msgstr "WireGuard"
+
+#: cyberui/ui/statusbar.lua
+msgid "DOWN"
+msgstr "KAPALI"
+
+#: cyberui/ui/statusbar.lua
+msgid "UP"
+msgstr "AÇIK"
+
+#: cyberui/ui/statusbar.lua
+msgid "Frontlight warmth"
+msgstr "Ön ışık sıcaklığı"
+
+#: cyberui/ui/statusbar.lua
+msgid "Device name"
+msgstr "Cihaz adı"
 
 #: cyberui/ui/twinswitch.lua
 msgid "%s is not installed yet. Tap to get it."

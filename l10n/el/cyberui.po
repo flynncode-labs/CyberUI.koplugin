@@ -937,7 +937,7 @@ msgstr "ΠΑΤΗΣΤΕ ΜΙΑ ΕΓΓΡΑΦΗ ΓΙΑ ΝΑ ΤΗ ΧΡΗΣΙΜΟΠΟ
 msgid "Nothing to show here yet."
 msgstr "Δεν υπάρχει ακόμη τίποτα να εμφανιστεί εδώ."
 
-#: cyberui/menu.lua cyberui/screens/launcher.lua cyberui/screens/settings.lua
+#: cyberui/menu.lua cyberui/screens/launcher.lua cyberui/screens/settings.lua cyberui/screens/topbar.lua
 msgid "PAGE"
 msgstr "ΣΕΛΙΔΑ"
 
@@ -1253,11 +1253,11 @@ msgstr "ΔΙΕΥΘ"
 msgid "WI-FI"
 msgstr "WI-FI"
 
-#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua
+#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua cyberui/ui/statusbar.lua
 msgid "ON"
 msgstr "ON"
 
-#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua
+#: cyberui/screens/diagnostics.lua cyberui/ui/controls.lua cyberui/ui/statusbar.lua
 msgid "OFF"
 msgstr "OFF"
 
@@ -2635,7 +2635,7 @@ msgstr "Πρόσφατα εξώφυλλα"
 msgid "Cover size in the recent list on home"
 msgstr "Μέγεθος εξωφύλλου στη λίστα πρόσφατων της αρχικής"
 
-#: cyberui/screens/settings.lua
+#: cyberui/screens/settings.lua cyberui/ui/statusbar.lua
 msgid "Daily goal"
 msgstr "Ημερήσιος στόχος"
 
@@ -2928,6 +2928,14 @@ msgid "NO SIGNAL"
 msgstr "ΧΩΡΙΣ ΣΗΜΑ"
 
 #: cyberui/screens/topbar.lua
+msgid "NO ROOM // %s"
+msgstr "ΧΩΡΙΣ ΧΩΡΟ // %s"
+
+#: cyberui/screens/topbar.lua
+msgid "LAYOUT"
+msgstr "ΔΙΑΤΑΞΗ"
+
+#: cyberui/screens/topbar.lua
 msgid "Tag"
 msgstr "Ετικέτα"
 
@@ -2938,6 +2946,10 @@ msgstr "Ετικέτα επάνω γραμμής"
 #: cyberui/screens/topbar.lua
 msgid "SHOWN %d/%d"
 msgstr "ΕΜΦΑΝΙΖΟΝΤΑΙ %d/%d"
+
+#: cyberui/screens/topbar.lua
+msgid "The bar is full: the last readouts wait until there is room. Move up the ones you need."
+msgstr "Η γραμμή είναι γεμάτη: οι τελευταίες ενδείξεις περιμένουν μέχρι να υπάρξει χώρος. Μετακινήστε πάνω όσες χρειάζεστε."
 
 #: cyberui/screens/topbar.lua
 msgid "AVAILABLE"
@@ -3822,6 +3834,22 @@ msgid "RECOVERED"
 msgstr "ΑΝΑΚΤΗΘΗΚΕ"
 
 #: cyberui/ui/statusbar.lua
+msgid "Legacy"
+msgstr "Κλασική"
+
+#: cyberui/ui/statusbar.lua
+msgid "Compact"
+msgstr "Συμπαγής"
+
+#: cyberui/ui/statusbar.lua
+msgid "HUD"
+msgstr "HUD"
+
+#: cyberui/ui/statusbar.lua
+msgid "Terminal"
+msgstr "Τερματικό"
+
+#: cyberui/ui/statusbar.lua
 msgid "Clock"
 msgstr "Ρολόι"
 
@@ -3860,6 +3888,38 @@ msgstr "Αποθηκευτικός χώρος"
 #: cyberui/ui/statusbar.lua
 msgid "Uptime"
 msgstr "Χρόνος λειτουργίας"
+
+#: cyberui/ui/statusbar.lua
+msgid "Wi-Fi signal"
+msgstr "Σήμα Wi-Fi"
+
+#: cyberui/ui/statusbar.lua
+msgid "IP address"
+msgstr "Διεύθυνση IP"
+
+#: cyberui/ui/statusbar.lua
+msgid "SSH server"
+msgstr "Διακομιστής SSH"
+
+#: cyberui/ui/statusbar.lua
+msgid "WireGuard"
+msgstr "WireGuard"
+
+#: cyberui/ui/statusbar.lua
+msgid "DOWN"
+msgstr "ΑΝΕΝΕΡΓΟ"
+
+#: cyberui/ui/statusbar.lua
+msgid "UP"
+msgstr "ΕΝΕΡΓΟ"
+
+#: cyberui/ui/statusbar.lua
+msgid "Frontlight warmth"
+msgstr "Θερμότητα φωτισμού"
+
+#: cyberui/ui/statusbar.lua
+msgid "Device name"
+msgstr "Όνομα συσκευής"
 
 #: cyberui/ui/twinswitch.lua
 msgid "%s is not installed yet. Tap to get it."
