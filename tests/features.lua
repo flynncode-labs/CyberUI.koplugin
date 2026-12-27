@@ -56,13 +56,110 @@ do
     Kit.ok(#Library.trailTo("/elsewhere/else") == 1, "a folder outside the home is a trail of its own")
 end
 
--- cover stretch is off until chosen
+-- how covers sit in their frame: whole, cropped or stretched
 do
+    local Ascii = require("cyberui/gfx/ascii")
+    local BB = require("ffi/blitbuffer")
+    local Cover = require("cyberui/ui/cover")
     local Covers = require("cyberui/data/covers")
-    Kit.ok(Covers.stretch() == false, "covers keep their proportions by default")
+    Kit.ok(Covers.fit() == "contain", "covers are shown whole by default")
     Settings.set("cover_stretch", true)
-    Kit.ok(Covers.stretch() == true, "and stretch when the setting is on")
+    Kit.ok(Covers.fit() == "stretch", "readers who stretched covers keep that")
+    Settings.set("cover_stretch", false)
+    Kit.ok(Covers.fit() == "contain", "and those who turned it off keep whole covers")
+    Settings.set("cover_stretch", true)
+    Settings.set("cover_fit", "fill")
+    Kit.ok(Covers.fit() == "fill", "the new setting wins over the old one")
+    Kit.ok(Covers.fit(true) == "contain", "a cover that must stay whole is not cropped")
+    Settings.set("cover_fit", "stretch")
+    Kit.ok(Covers.fit(true) == "stretch", "but stretches when asked to")
+    Settings.set("cover_fit", "nonsense")
+    Kit.ok(Covers.fit() == "stretch", "an unknown value falls back to the old setting")
     Settings.set("cover_stretch", nil)
+
+    -- a grey picture with a black square in its middle, in a file
+    local dir = os.getenv("TMPDIR") or "/tmp"
+    local function picture(w, h)
+        local file = string.format("%s/cyberui-fit-%dx%d.png", dir, w, h)
+        local bb = BB.new(w, h, BB.TYPE_BBRGB24)
+        bb:fill(BB.ColorRGB24(128, 128, 128))
+        local s = math.floor(math.min(w, h) / 2)
+        bb:paintRect(math.floor((w - s) / 2), math.floor((h - s) / 2), s, s, BB.COLOR_BLACK)
+        bb:writePNG(file)
+        bb:free()
+        return file
+    end
+    local function dark(bb, x, y) return bb:getPixel(x, y):getColor8().a < 64 end
+    -- the size of the black square, along the lines through the middle
+    local function square(bb)
+        local w, h, sw, sh = bb:getWidth(), bb:getHeight(), 0, 0
+        for x = 0, w - 1 do if dark(bb, x, math.floor(h / 2)) then sw = sw + 1 end end
+        for y = 0, h - 1 do if dark(bb, math.floor(w / 2), y) then sh = sh + 1 end end
+        return sw, sh
+    end
+    local W, H = 200, 300
+    for _i, size in ipairs({ { 400, 600 }, { 300, 600 }, { 500, 500 }, { 640, 400 }, { 200, 400 }, { 200, 300 }, { 60, 40 } }) do
+        local name = size[1] .. "x" .. size[2]
+        local file = picture(size[1], size[2])
+        Settings.set("cover_fit", "contain")
+        local whole = Covers.file(file, W, H)
+        Kit.ok(whole:getWidth() <= W and whole:getHeight() <= H and (whole:getWidth() == W or whole:getHeight() == H), name .. ": a whole cover fits inside the frame")
+        Settings.set("cover_fit", "fill")
+        local full = Covers.file(file, W, H)
+        Kit.ok(full:getWidth() == W and full:getHeight() == H, name .. ": a filling cover is exactly the frame")
+        local sw, sh = square(full)
+        local want = math.floor(math.min(size[1], size[2]) / 2) * math.max(W / size[1], H / size[2])
+        Kit.ok(math.abs(sw - math.min(W, want)) <= 4 and math.abs(sh - math.min(H, want)) <= 4,
+            string.format("%s: it is scaled evenly (%dx%d, expected %.0f)", name, sw, sh, want))
+        Kit.ok(dark(full, 0, H / 2) == dark(full, W - 1, H / 2) and dark(full, W / 2, 0) == dark(full, W / 2, H - 1), name .. ": and cropped evenly")
+        Kit.ok(Covers.file(file, W, H) == full and Covers.file(file, W, H, true) == whole, name .. ": each fit is kept on its own")
+        Settings.set("cover_fit", "stretch")
+        local flat = Covers.file(file, W, H)
+        Kit.ok(flat ~= full and flat:getWidth() == W and flat:getHeight() == H, name .. ": a stretched cover is exactly the frame")
+        Kit.ok(Ascii.get("a|fill", full, "x") ~= Ascii.get("a|stretch", full, "x"), name .. ": the art of each fit is kept on its own")
+    end
+
+    -- a filling cover covers the inside of its frame and nothing outside it
+    local Theme = require("cyberui/theme")
+    local style, night = Settings.get("cover_style"), Theme.nightMode
+    Settings.set("cover_style", "image")
+    Settings.set("cover_fit", "fill")
+    for _i, inverted in ipairs({ false, true }) do
+        Theme.nightMode = function() return inverted end
+        for _j, size in ipairs({ { 300, 600 }, { 500, 500 }, { 640, 400 } }) do
+            local bb = Kit.canvas(260, 360)
+            local red = BB.ColorRGB32(255, 0, 0, 255)
+            bb:paintRectRGB32(0, 0, 260, 360, red)
+            local c = Cover:new({ w = 202, h = 302, image = picture(size[1], size[2]), title = "x" })
+            c.cut = function() return nil end
+            c:drawFace(bb, 20, 30)
+            local outside, blank = 0, 0
+            local stroke = Theme.get().size.stroke
+            for y = 0, 359 do
+                for x = 0, 259 do
+                    local p = bb:getPixel(x, y):getColorRGB32()
+                    local is_red = p.r == 255 and p.g == 0 and p.b == 0
+                    if x < 20 or x >= 222 or y < 30 or y >= 332 then
+                        if not is_red then outside = outside + 1 end
+                    elseif x >= 20 + stroke and x < 222 - stroke and y >= 30 + stroke and y < 332 - stroke then
+                        -- the picture is grey and black (white when inverted)
+                        local grey = p.r > 100 and p.r < 156
+                        local mark = inverted and p.r >= 156 or not inverted and p.r <= 100
+                        local middle = math.abs(x - 121) < 101 and math.abs(y - 181) < 101 * 1.5
+                        if is_red or not (grey or mark and middle) then blank = blank + 1 end
+                    end
+                end
+            end
+            local name = size[1] .. "x" .. size[2] .. (inverted and " at night" or "")
+            Kit.ok(outside == 0, name .. ": nothing is painted outside the frame")
+            Kit.ok(blank == 0, name .. ": no bars inside the frame (" .. blank .. " pixels)")
+            bb:free()
+        end
+    end
+    Theme.nightMode = night
+    Settings.set("cover_style", style)
+    Settings.set("cover_fit", nil)
+    Covers.forget()
 end
 
 -- library sorting, grouping and filters

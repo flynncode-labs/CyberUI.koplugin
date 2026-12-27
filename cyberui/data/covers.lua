@@ -34,15 +34,38 @@ local function evict()
     end
 end
 
--- Does a cover fill its frame, whatever its proportions? Off by default.
-function Covers.stretch()
-    return Settings.get("cover_stretch", false)
+-- How a cover sits in its frame: whole, with room left beside it; filling the
+-- frame with its edges cropped; or stretched to the frame's proportions.
+local FITS = { contain = true, fill = true, stretch = true }
+
+-- The cover fit setting, "contain" when unset. Readers who stretched covers
+-- before there was a third way keep that. With `whole` (a book's own page) a
+-- cover that would be cropped is shown whole.
+function Covers.fit(whole)
+    local f = Settings.get("cover_fit")
+    if not FITS[f] then f = Settings.get("cover_stretch", false) and "stretch" or "contain" end
+    return whole and f == "fill" and "contain" or f
 end
 
--- `img` (freed here) scaled to fit w x h, to exactly w x h when stretching.
-local function fit(img, w, h, stretch)
+-- The middle of `img` (freed here) in the proportions of w x h, scaled to
+-- exactly w x h. The part is cut out before scaling, without a copy.
+local function crop(img, w, h)
+    local cw, ch = img:getWidth(), img:getHeight()
+    local scale = math.max(w / cw, h / ch)
+    local pw = math.max(1, math.min(cw, math.floor(w / scale + 0.5)))
+    local ph = math.max(1, math.min(ch, math.floor(h / scale + 0.5)))
+    local part = img:viewport(math.floor((cw - pw) / 2), math.floor((ch - ph) / 2), pw, ph)
+    local bb = RenderImage:scaleBlitBuffer(part, w, h, false)
+    if bb == part then bb = part:copy() end   -- (already that size: it must outlive img)
+    img:free()
+    return bb
+end
+
+-- `img` (freed here) scaled into w x h the way `how` (a cover fit) says.
+local function scaled(img, w, h, how)
+    if how == "fill" then return crop(img, w, h) end
     local nw, nh = w, h
-    if not stretch then
+    if how == "contain" then
         local cw, ch = img:getWidth(), img:getHeight()
         local scale = math.min(w / cw, h / ch)
         nw, nh = math.max(1, math.floor(cw * scale)), math.max(1, math.floor(ch * scale))
@@ -58,11 +81,11 @@ local function keep(key, bb)
     return bb
 end
 
--- The cover of `path` scaled to fit w x h (to exactly w x h when stretching),
--- or nil when there is none.
-function Covers.get(path, w, h)
-    local stretch = Covers.stretch()
-    local key = path .. "|" .. w .. "|" .. h .. (stretch and "|stretch" or "")
+-- The cover of `path` scaled into w x h as the cover fit says (`whole`: never
+-- cropped), or nil when there is none.
+function Covers.get(path, w, h, whole)
+    local how = Covers.fit(whole)
+    local key = path .. "|" .. w .. "|" .. h .. "|" .. how
     tick = tick + 1
     local e = cache[key]
     if e then e.used = tick; return e.bb end
@@ -73,22 +96,22 @@ function Covers.get(path, w, h)
     local bi = m and m:getBookInfo(path, true)
     local bb
     if bi and bi.cover_bb then
-        bb = fit(bi.cover_bb, w, h, stretch)
+        bb = scaled(bi.cover_bb, w, h, how)
     end
     return keep(key, bb)
 end
 
 -- The picture in image file `file` (a cover a plugin keeps itself) scaled like a
 -- book's, or nil. A file that is not there yet is asked for again next time.
-function Covers.file(file, w, h)
-    local stretch = Covers.stretch()
-    local key = file .. "|" .. w .. "|" .. h .. (stretch and "|stretch" or "")
+function Covers.file(file, w, h, whole)
+    local how = Covers.fit(whole)
+    local key = file .. "|" .. w .. "|" .. h .. "|" .. how
     tick = tick + 1
     local e = cache[key]
     if e then e.used = tick; return e.bb end
     if require("libs/libkoreader-lfs").attributes(file, "mode") ~= "file" then return nil end
     local ok, img = pcall(RenderImage.renderImageFile, RenderImage, file, false)
-    return keep(key, ok and img and fit(img, w, h, stretch) or nil)
+    return keep(key, ok and img and scaled(img, w, h, how) or nil)
 end
 
 -- Forget the covers of one book, or all of them; `missing_only`: only where

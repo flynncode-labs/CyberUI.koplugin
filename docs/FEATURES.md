@@ -49,7 +49,7 @@ The full list, with every setting. The [README](../README.md) has the short vers
 |---|---|
 | **Colour schemes** | Mono, Graphite, Neon, Synthwave, Bloodline, Terminal and Amber, or your own two colours, each in light and dark and following KOReader's night mode. Greyscale screens get the grey ones. |
 | **Fonts** | Fourteen sets, from Oxanium (the default) and Orbitron to the VT323 terminal and Press Start 2P arcade, or any font installed on your reader, with a text size of your own. |
-| **ASCII covers** | Covers drawn as character art, in colour on colour screens, in Braille, Classic, Detailed, Blocks, Binary, Hex, Glitch or your book's own title. Image covers and title cards too, in four sizes. |
+| **ASCII covers** | Covers drawn as character art, in colour on colour screens, in Braille, Classic, Detailed, Blocks, Binary, Hex, Glitch or your book's own title. Image covers and title cards too, in four sizes; shown whole, cropped to fill the frame, or stretched to it. |
 | **ASCII sleep screen** | KOReader's sleep screen redrawn in ASCII: book covers by default, or custom images, or everything. Transparent pictures let your book or home show through, and KOReader's message stays crisp. |
 | **Icons** | A set of its own, drawn for CyberUI, with small lights in your accent colour. |
 | **Languages** | Turkish, Brazilian and European Portuguese, Spanish, Italian, French, German, Russian, Polish and Greek, following KOReader's language. Translations are plain `.po` files in `l10n`, so a fix needs no code. |

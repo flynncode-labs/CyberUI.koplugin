@@ -2450,6 +2450,22 @@ msgid "What ASCII covers are drawn with"
 msgstr "ASCII kapakların neyle çizildiği"
 
 #: cyberui/screens/settings.lua
+msgid "FIT IN THE FRAME"
+msgstr "ÇERÇEVEYE YERLEŞİM"
+
+#: cyberui/screens/settings.lua
+msgid "Whole cover"
+msgstr "Tüm kapak"
+
+#: cyberui/screens/settings.lua
+msgid "Fill and crop"
+msgstr "Doldur ve kırp"
+
+#: cyberui/screens/settings.lua
+msgid "Stretch"
+msgstr "Ger"
+
+#: cyberui/screens/settings.lua
 msgid "SIZE IN THE LIBRARY"
 msgstr "KÜTÜPHANEDE BOYUT"
 
@@ -2460,14 +2476,6 @@ msgstr "Başlıkların altında yazar"
 #: cyberui/screens/settings.lua
 msgid "In the library's grid; a page may hold fewer books"
 msgstr "Kütüphane ızgarasında; bir sayfaya daha az kitap sığabilir"
-
-#: cyberui/screens/settings.lua
-msgid "Stretch covers"
-msgstr "Kapakları ger"
-
-#: cyberui/screens/settings.lua
-msgid "Fill each cover frame, even if the proportions change"
-msgstr "Her kapak çerçevesini doldur, oranlar değişse bile"
 
 #: cyberui/screens/settings.lua
 msgid "ASCII SLEEP SCREEN"

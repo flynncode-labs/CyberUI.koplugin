@@ -2,7 +2,8 @@
 -- (the default; in colour on colour screens), the cover image, or a typeset
 -- "data card" with the title, author and a pattern, which is also what any
 -- style falls back to without a cover. Can carry a small badge (NEW, 64%,
--- DONE). A folder shows its first book's cover stacked on two sheets with a
+-- DONE). The picture sits in the frame as the cover fit setting says; with
+-- `whole` (the one on a book's own page) it is never cropped. A folder shows its first book's cover stacked on two sheets with a
 -- FOLDER strip; an empty one a card with a folder icon.
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -162,9 +163,9 @@ function Cover:drawFace(bb, x, y)
     local style = Cover.style()
     if (self.path or self.image) and style ~= "card" then
         local img
-        if self.image then img = Covers.file(self.image, w - 2 * stroke, h - 2 * stroke)
-        else img = Covers.get(self.path, w - 2 * stroke, h - 2 * stroke) end
-        if img and style == "ascii" then img = Ascii.get(self.image or self.path, img, self.title or Books.info(self.path).title) end
+        if self.image then img = Covers.file(self.image, w - 2 * stroke, h - 2 * stroke, self.whole)
+        else img = Covers.get(self.path, w - 2 * stroke, h - 2 * stroke, self.whole) end
+        if img and style == "ascii" then img = Ascii.get((self.image or self.path) .. "|" .. Covers.fit(self.whole), img, self.title or Books.info(self.path).title) end
         if img then
             local iw, ih = img:getWidth(), img:getHeight()
             local ix, iy = x + math.floor((w - iw) / 2), y + math.floor((h - ih) / 2)

@@ -106,7 +106,7 @@ function SettingsScreen:look()
     return kids
 end
 
--- The Covers section: style, character set, size in the library and the
+-- The Covers section: style, character set, fit, size in the library and the
 -- sleep screen.
 function SettingsScreen:covers()
     local set = Ascii.set()
@@ -121,13 +121,14 @@ function SettingsScreen:covers()
             end
             App.choose({ title = _("Characters"), cols = 2, options = options })
         end })),
+        Label:new({ text = _("FIT IN THE FRAME"), kind = "label" }),
+        Controls.Segmented({ options = { { _("Whole cover"), "contain" }, { _("Fill and crop"), "fill" }, { _("Stretch"), "stretch" } },
+            value = Covers.fit(), kind = "label", on_change = function(v) save("cover_fit", v) end }),
         Label:new({ text = _("SIZE IN THE LIBRARY"), kind = "label" }),
         Controls.Segmented({ options = { { "S", "s" }, { "M", "m" }, { "L", "l" }, { "XL", "xl" } },
             value = Settings.get("cover_size", "m"), kind = "label", on_change = function(v) save("cover_size", v) end }),
         row(_("Author under titles"), _("In the library's grid; a page may hold fewer books"),
             Controls.Toggle:new({ on = Settings.get("library_author", false), on_change = function(on) save("library_author", on) end })),
-        row(_("Stretch covers"), _("Fill each cover frame, even if the proportions change"),
-            Controls.Toggle:new({ on = Covers.stretch(), on_change = function(on) save("cover_stretch", on) end })),
         Label:new({ text = _("ASCII SLEEP SCREEN"), kind = "label" }),
         Controls.Segmented({ options = (function()
                 local o = {}

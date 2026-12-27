@@ -103,7 +103,7 @@ function Dossier:build()
     facts[#facts + 1] = line(datesLine(path))
     facts[#facts + 1] = chips
     local head = Layout.Row:new({ gap = th.space.l, valign = "top", children = {
-        Cover:new({ path = path, width = Theme.px(110), height = Theme.px(162) }),
+        Cover:new({ path = path, width = Theme.px(110), height = Theme.px(162), whole = true }),
         Layout.Column:new({ grow = true, gap = th.space.s, children = facts }),
     } })
 
