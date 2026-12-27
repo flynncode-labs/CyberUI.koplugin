@@ -2450,6 +2450,22 @@ msgid "What ASCII covers are drawn with"
 msgstr "Με τι σχεδιάζονται τα εξώφυλλα ASCII"
 
 #: cyberui/screens/settings.lua
+msgid "FIT IN THE FRAME"
+msgstr "ΠΡΟΣΑΡΜΟΓΗ ΣΤΟ ΠΛΑΙΣΙΟ"
+
+#: cyberui/screens/settings.lua
+msgid "Whole cover"
+msgstr "Ολόκληρο εξώφυλλο"
+
+#: cyberui/screens/settings.lua
+msgid "Fill and crop"
+msgstr "Γέμισμα και περικοπή"
+
+#: cyberui/screens/settings.lua
+msgid "Stretch"
+msgstr "Έκταση"
+
+#: cyberui/screens/settings.lua
 msgid "SIZE IN THE LIBRARY"
 msgstr "ΜΕΓΕΘΟΣ ΣΤΗ ΒΙΒΛΙΟΘΗΚΗ"
 
@@ -2460,14 +2476,6 @@ msgstr "Συγγραφέας κάτω από τους τίτλους"
 #: cyberui/screens/settings.lua
 msgid "In the library's grid; a page may hold fewer books"
 msgstr "Στο πλέγμα της βιβλιοθήκης· μια σελίδα ίσως χωρά λιγότερα βιβλία"
-
-#: cyberui/screens/settings.lua
-msgid "Stretch covers"
-msgstr "Έκταση εξώφυλλων"
-
-#: cyberui/screens/settings.lua
-msgid "Fill each cover frame, even if the proportions change"
-msgstr "Γέμισμα κάθε πλαισίου εξωφύλλου, ακόμη κι αν αλλάξουν οι αναλογίες"
 
 #: cyberui/screens/settings.lua
 msgid "ASCII SLEEP SCREEN"

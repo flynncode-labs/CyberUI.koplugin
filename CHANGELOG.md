@@ -11,6 +11,7 @@ versions marked *Prerelease* are test builds.
 ### Added
 
 - **Authors in the library's grid.** System, Covers, Author under titles; off by default.
+- **Covers that fill their frame without distortion.** System, Covers, Fit in the frame: Whole cover, Fill and crop, or Stretch. Your Stretch covers choice is kept, and a book's own page always shows the whole cover unless you stretch it.
 
 ### Changed
 

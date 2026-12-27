@@ -231,10 +231,12 @@ function Ascii.render(img, w, h, opts)
 end
 
 -- The art of a scaled cover at the cover's own size, drawn once and reused.
-function Ascii.get(path, img, title)
+-- `id` names the cover and how it was scaled, and the size counts too: a freed
+-- picture's address, also in the key, can come back for another one.
+function Ascii.get(id, img, title)
     local th = Theme.get()
     local set = Ascii.set()
-    local key = path .. "|" .. tostring(img) .. "|" .. set.id .. "|" .. th.version
+    local key = id .. "|" .. img:getWidth() .. "x" .. img:getHeight() .. "|" .. tostring(img) .. "|" .. set.id .. "|" .. th.version
     tick = tick + 1
     local e = cache[key]
     if e then e.used = tick; return e.bb end

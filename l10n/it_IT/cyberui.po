@@ -2450,6 +2450,22 @@ msgid "What ASCII covers are drawn with"
 msgstr "Con cosa si disegnano le copertine ASCII"
 
 #: cyberui/screens/settings.lua
+msgid "FIT IN THE FRAME"
+msgstr "ADATTAMENTO ALLA CORNICE"
+
+#: cyberui/screens/settings.lua
+msgid "Whole cover"
+msgstr "Copertina intera"
+
+#: cyberui/screens/settings.lua
+msgid "Fill and crop"
+msgstr "Riempi e ritaglia"
+
+#: cyberui/screens/settings.lua
+msgid "Stretch"
+msgstr "Allunga"
+
+#: cyberui/screens/settings.lua
 msgid "SIZE IN THE LIBRARY"
 msgstr "DIMENSIONE NELLA LIBRERIA"
 
@@ -2460,14 +2476,6 @@ msgstr "Autore sotto i titoli"
 #: cyberui/screens/settings.lua
 msgid "In the library's grid; a page may hold fewer books"
 msgstr "Nella griglia della libreria; una pagina può contenere meno libri"
-
-#: cyberui/screens/settings.lua
-msgid "Stretch covers"
-msgstr "Allunga le copertine"
-
-#: cyberui/screens/settings.lua
-msgid "Fill each cover frame, even if the proportions change"
-msgstr "Riempi ogni cornice di copertina, anche se le proporzioni cambiano"
 
 #: cyberui/screens/settings.lua
 msgid "ASCII SLEEP SCREEN"

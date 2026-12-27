@@ -35,7 +35,7 @@ local function bookBlock(widget)
         Label:new({ text = string.format(_("%d%% READ"), math.floor(fraction * 100 + 0.5)), kind = "mono_small", color = "muted" }),
     } })
     return Layout.Row:new({ gap = th.space.l, children = {
-        Cover:new({ path = widget.ui.document.file, width = Theme.px(110), height = Theme.px(160) }), text } })
+        Cover:new({ path = widget.ui.document.file, width = Theme.px(110), height = Theme.px(160), whole = true }), text } })
 end
 
 -- The five stars: filled up to the rating; a tap gives the rating (KOReader takes the first star
