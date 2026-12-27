@@ -124,6 +124,8 @@ function SettingsScreen:covers()
         Label:new({ text = _("SIZE IN THE LIBRARY"), kind = "label" }),
         Controls.Segmented({ options = { { "S", "s" }, { "M", "m" }, { "L", "l" }, { "XL", "xl" } },
             value = Settings.get("cover_size", "m"), kind = "label", on_change = function(v) save("cover_size", v) end }),
+        row(_("Author under titles"), _("In the library's grid; a page may hold fewer books"),
+            Controls.Toggle:new({ on = Settings.get("library_author", false), on_change = function(on) save("library_author", on) end })),
         row(_("Stretch covers"), _("Fill each cover frame, even if the proportions change"),
             Controls.Toggle:new({ on = Covers.stretch(), on_change = function(on) save("cover_stretch", on) end })),
         Label:new({ text = _("ASCII SLEEP SCREEN"), kind = "label" }),
