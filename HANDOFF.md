@@ -2,7 +2,7 @@
 
 **Stav:** na pokyn Flynna sloučeno do `main` přes PR #15 a nasazeno na Apollu (27. 12. 2026) z `f1a24c4`. Součty všech 326 souborů sedí a všech 201 lua souborů se na zařízení načte. Felix revizi schválil. KOReader při nasazení neběžel, vzhled na e-inku zatím nikdo nevyzkoušel.
 
-**Navazující oprava (nesloučeno, nenasazeno):** větev `claude/issue-14-schod`. Flynn si na Apollu všiml schodu na vnitřní straně zkosených rohů. Šikmá čára je širší než rovná a u svislé hrany končila moc brzo; chyba byla už v původním kreslení, r2 ji o pixel zvětšila. `Paint.chamferFrame` teď čáru dotáhne, až se vnitřní hrany potkají.
+**Navazující oprava:** větev `claude/issue-14-schod`, na pokyn Flynna sloučeno do `main` a nasazeno na Apollu (27. 12. 2026) z `624b92f`, součty všech 326 souborů sedí. Na e-inku zatím nevyzkoušeno. Flynn si na Apollu všiml schodu na vnitřní straně zkosených rohů. Šikmá čára je širší než rovná a u svislé hrany končila moc brzo; chyba byla už v původním kreslení, r2 ji o pixel zvětšila. `Paint.chamferFrame` teď čáru dotáhne, až se vnitřní hrany potkají.
 
 ## Změny
 
@@ -45,5 +45,5 @@ Návrat: ukonči KOReader a v `koreader/` nahraď `plugins/CyberUI.koplugin` slo
 - KOReader pro testy je na Aresu v hlavním checkoutu `~/Flynncode/CyberUI.koplugin/tests/emulator`, mimo git.
 - Issues #1 až #4 a oprava avataru (PR #9) jsou v `main` i na Apollu; podrobnosti v historii tohoto souboru.
 - PR #11: aktualizace se nabízejí jen z `flynncode-labs/CyberUI.koplugin`, kde zatím žádné vydání není. Vydání musí mít tag vyšší než `v1.6.1`, stejnou verzi v `cyberui/version.lua` a přiložený zip z `tools/build-release.sh`. Verze z původního repa je potřeba převzít ručně.
-- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení; stav před PR #13 v `a1315b5-avatar-inverze`: `app.lua` a nastavení; stav před #14 v `84786b7-rohy`: celý plugin a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
+- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení; stav před PR #13 v `a1315b5-avatar-inverze`: `app.lua` a nastavení; stav před #14 v `84786b7-rohy`: celý plugin a nastavení; stav před opravou schodu v `f1a24c4-schod`: `paint.lua` a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
 - U #4 zůstal neověřený zapnutý WireGuard a vypnutý `apollo-ssh`.
