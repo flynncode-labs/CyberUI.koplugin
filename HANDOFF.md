@@ -1,6 +1,6 @@
 # Předání: issue #10, stálé rozložení ACTIVE_FILE a obálka na celou výšku
 
-**Stav:** hotovo v PR #12 (větev `claude/jovial-lederberg-400857`). Felix schválil revizi `46ca989` (testy sám neopakoval). Čeká na Flynnovo rozhodnutí o sloučení a nasazení. Na Apollu zatím nevyzkoušeno.
+**Stav:** hotovo, na pokyn Flynna sloučeno do `main` přes PR #12 a nasazeno na Apollu (27. 12. 2026) spolu s PR #11. Felix schválil revizi `46ca989` (testy sám neopakoval). Issue #10 zůstává otevřené, dokud ho Flynn na Apollu nevyzkouší.
 
 ## Změny
 
@@ -26,7 +26,8 @@ KOReader nightly v2026.07.2-451 pro macOS, bez okna, displej bez barev.
 - r1 #10 | T2: poloha všech částí u šesti knih (1 a 2 řádky, velmi dlouhý název i autor s diakritikou, bez autora, bez obálky, široká a úzká obálka), ASCII styl, klepnutí na obálku a RESUME | `activefile` 113 PASS / 0 FAIL; `coverfit` 8 / 0; sady widgets, screens, features, typing, stats, install 2179 / 0; lint a překlady 0 problémů | na původním kódu `activefile` 40 FAIL = reprodukce (PRODUCT, opraveno) | bugs 1
 - `tests/e2e/homefit.lua` selže (TEST): hledá sloupec, který domovská obrazovka už nemá. Stejně selže i s pluginem 1.6.1, neopravoval jsem ho.
 - Názvy `1 Jurský park` a `Dům v blankytně modrém moři` jsou v testu dosazené ke zkušebním knihám s kreslenými obálkami.
-- Neověřeno: Apollo a skutečné obálky.
+- Na Apollu: součty všech 325 souborů sedí a všech 200 souborů Lua se v tamním LuaJITu načte bez chyby.
+- Neověřeno: spuštění v KOReaderu na Apollu, vzhled na e-inku a skutečné obálky.
 
 Snímky v `docs/issue-10/`: `before.png`, `after.png`, `edge-cases.png`. Spuštění: `tests/emulator/bin/e2e <repo> tests/e2e/activefile.lua` (KOReader pro testy je na Aresu v hlavním checkoutu `~/Flynncode/CyberUI.koplugin/tests/emulator`, mimo git).
 
@@ -40,6 +41,6 @@ Snímky v `docs/issue-10/`: `before.png`, `after.png`, `edge-cases.png`. Spušt�
 ## Z dřívějška
 
 - Issues #1 až #4 a oprava avataru (PR #9) jsou v `main` i na Apollu; podrobnosti v historii tohoto souboru.
-- PR #11 (aktualizace jen z `flynncode-labs/CyberUI.koplugin`) je v `main` a na Apollo půjde s příští úpravou; do té doby tam aktualizaci neinstaluj. Vydání musí mít tag vyšší než `v1.6.1`, stejnou verzi v `cyberui/version.lua` a přiložený zip z `tools/build-release.sh`. Verze z původního repa je potřeba převzít ručně.
-- Zálohy na Apollu jsou v `koreader/cyberui-backup`, verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
+- PR #11: aktualizace se nabízejí jen z `flynncode-labs/CyberUI.koplugin`, kde zatím žádné vydání není. Vydání musí mít tag vyšší než `v1.6.1`, stejnou verzi v `cyberui/version.lua` a přiložený zip z `tools/build-release.sh`. Verze z původního repa je potřeba převzít ručně.
+- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
 - U #4 zůstal neověřený zapnutý WireGuard a vypnutý `apollo-ssh`.
