@@ -29,6 +29,7 @@ versions marked *Prerelease* are test builds.
 
 - **Colour schemes on screens without colour** lost their quiet text, dividers, soft buttons or a bright accent among similar greys. The greys are set apart now; Mono, Graphite and your saved colours are unchanged, and a colour scheme in use shows in the list.
 - **A long word ran past the edge** in texts of more than one line; it ends with an ellipsis now.
+- **The face on home cut a notch** into the corner of the panel around it.
 
 ## [1.6.1] - 2026-12-25
 

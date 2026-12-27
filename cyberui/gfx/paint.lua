@@ -69,6 +69,25 @@ function Paint.chamferFrame(bb, x, y, w, h, cut, spec, t, c)
     end
 end
 
+-- Draw an image `t` pixels inside the box x, y, w, h, without the corners a
+-- chamfer of that box cuts away: what is under them stays as it is.
+function Paint.chamferImage(bb, src, x, y, w, h, cut, spec, t)
+    cut = math.min(cut, floor(w / 2), floor(h / 2))
+    local tl, tr, br, bl = corners(spec)
+    local iw, ih = math.min(src:getWidth(), w - 2 * t), math.min(src:getHeight(), h - 2 * t)
+    local right = w - t - iw   -- from the image to the box's right edge
+    local row = 0
+    while row < ih do
+        -- how deep the corners reach on this row; the rows between them go in one piece
+        local top, bottom = math.max(0, cut - t - row), math.max(0, cut - (h - 1 - t - row))
+        local n = top + bottom == 0 and math.min(ih, h - t - cut) - row or 1
+        local from = math.max(0, (tl and top or 0) - t, (bl and bottom or 0) - t)
+        local to = iw - math.max(0, (tr and top or 0) - right, (br and bottom or 0) - right)
+        if to > from then bb:blitFrom(src, x + t + from, y + t + row, from, row, to - from, n) end
+        row = row + n
+    end
+end
+
 -- Paint the corners a chamfer cuts away with `c`, trimming whatever is
 -- already drawn in the box (an image) to the chamfered shape.
 function Paint.cutCorners(bb, x, y, w, h, cut, spec, c)

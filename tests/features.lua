@@ -389,6 +389,38 @@ do
         el:paint(bb, 0, 0)
         bb:free()
     end
+    -- the face paints nothing outside its cut corners, where home's panel has
+    -- its own line: the glyph and a photo, on a grey ground
+    local BB, Theme = require("ffi/blitbuffer"), require("cyberui/theme")
+    local photoOf = Profile.photo
+    for _i, with in ipairs({ "glyph", "photo" }) do
+        local face = require("cyberui/ui/avatar"):new({ seed = "FLYNN", size = 56 })
+        face:layout(face:naturalWidth(), face:naturalHeight())
+        local w, h, cut, t = face.w, face.h, Theme.get().size.cut_small, Theme.get().size.stroke
+        local picture = BB.new(w - 2 * t, h - 2 * t, BB.TYPE_BB8)
+        picture:fill(BB.Color8(0x40))
+        Profile.photo = function() return with == "photo" and picture or nil end
+        local bb = BB.new(w, h, BB.TYPE_BB8)
+        bb:fill(BB.Color8(0x99))
+        face:paint(bb, 0, 0)
+        local outside, inside = true, true
+        for i = 0, cut - 2 do
+            for c = 0, cut - i - 2 do
+                outside = outside and bb:getPixel(c, i):getColor8().a == 0x99 and bb:getPixel(w - 1 - c, h - 1 - i):getColor8().a == 0x99
+            end
+        end
+        for r = 0, h - 1 do
+            for c = 0, w - 1 do
+                local cutoff = c + r < cut or (w - 1 - c) + (h - 1 - r) < cut
+                inside = inside and (cutoff or bb:getPixel(c, r):getColor8().a ~= 0x99)
+            end
+        end
+        Kit.ok(outside, with .. ": the cut corners are left alone")
+        Kit.ok(inside, with .. ": the rest of the face is covered")
+        if with == "photo" then Kit.ok(bb:getPixel(math.floor(w / 2), t):getColor8().a == 0x40 and bb:getPixel(math.floor(w / 2), h - 1 - t):getColor8().a == 0x40, "the photo reaches the frame") end
+        bb:free(); picture:free()
+    end
+    Profile.photo = photoOf
     local ProfileFlow = require("cyberui/profileflow")
     local file = ProfileFlow.export(IdCard.full({}))
     Kit.ok(file and require("libs/libkoreader-lfs").attributes(file, "size") > 1000, "the card is saved as a picture")
