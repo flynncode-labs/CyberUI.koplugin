@@ -482,9 +482,9 @@ msgstr "PLIK // %s"
 msgid "CYBERDECK // %s // OPERATOR ACCESS"
 msgstr "CYBERDECK // %s // DOSTĘP OPERATORA"
 
-#: cyberui/data/books.lua cyberui/screens/colourpick.lua cyberui/screens/dossier.lua
-msgid "NEW"
-msgstr "NOWA"
+#: cyberui/data/books.lua cyberui/screens/dossier.lua
+msgid "UNREAD"
+msgstr "NIEPRZECZYTANE"
 
 #: cyberui/data/books.lua cyberui/screens/dossier.lua cyberui/screens/library.lua cyberui/screens/metaedit.lua
 msgid "DONE"
@@ -493,6 +493,10 @@ msgstr "ZAKOŃCZONE"
 #: cyberui/data/books.lua
 msgid "HOLD"
 msgstr "PAUZA"
+
+#: cyberui/data/books.lua cyberui/screens/dossier.lua
+msgid "READING"
+msgstr "CZYTAM"
 
 #: cyberui/data/catalogue.lua
 msgid "Frames"
@@ -1110,6 +1114,10 @@ msgid "IN USE"
 msgstr "UŻYWANY"
 
 #: cyberui/screens/colourpick.lua
+msgid "NEW"
+msgstr "NOWA"
+
+#: cyberui/screens/colourpick.lua
 msgid "IN GREY"
 msgstr "W SZAROŚCI"
 
@@ -1395,10 +1403,6 @@ msgstr "Okna dialogowe KOReader"
 #: cyberui/screens/dialogs.lua
 msgid "SWITCH EACH KIND"
 msgstr "PRZEŁĄCZNIK DLA KAŻDEGO RODZAJU"
-
-#: cyberui/screens/dossier.lua
-msgid "READING"
-msgstr "CZYTAM"
 
 #: cyberui/screens/dossier.lua
 msgid "ON HOLD"
@@ -1958,7 +1962,7 @@ msgstr "Przejdź do"
 msgid "On"
 msgstr "Włączone"
 
-#: cyberui/screens/libmenu.lua cyberui/sleep.lua
+#: cyberui/screens/libmenu.lua cyberui/screens/settings.lua cyberui/sleep.lua
 msgid "Off"
 msgstr "Wyłączone"
 
@@ -2494,6 +2498,18 @@ msgstr "Rozciągnij"
 #: cyberui/screens/settings.lua
 msgid "SIZE IN THE LIBRARY"
 msgstr "ROZMIAR W BIBLIOTECE"
+
+#: cyberui/screens/settings.lua
+msgid "BOOK BADGES"
+msgstr "OZNACZENIA KSIĄŻEK"
+
+#: cyberui/screens/settings.lua
+msgid "Started and done"
+msgstr "Rozpoczęte i ukończone"
+
+#: cyberui/screens/settings.lua
+msgid "All, with unread"
+msgstr "Wszystkie, też nieprzeczytane"
 
 #: cyberui/screens/settings.lua
 msgid "Author under titles"

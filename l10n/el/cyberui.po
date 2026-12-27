@@ -473,9 +473,9 @@ msgstr "ΑΡΧΕΙΟ // %s"
 msgid "CYBERDECK // %s // OPERATOR ACCESS"
 msgstr "CYBERDECK // %s // ΠΡΟΣΒΑΣΗ ΧΕΙΡΙΣΤΗ"
 
-#: cyberui/data/books.lua cyberui/screens/colourpick.lua cyberui/screens/dossier.lua
-msgid "NEW"
-msgstr "ΝΕΟ"
+#: cyberui/data/books.lua cyberui/screens/dossier.lua
+msgid "UNREAD"
+msgstr "ΜΗ ΑΝΑΓΝΩΣΜΕΝΟ"
 
 #: cyberui/data/books.lua cyberui/screens/dossier.lua cyberui/screens/library.lua cyberui/screens/metaedit.lua
 msgid "DONE"
@@ -484,6 +484,10 @@ msgstr "ΤΕΛΕΙΩΜΕΝΟ"
 #: cyberui/data/books.lua
 msgid "HOLD"
 msgstr "ΑΝΑΜΟΝΗ"
+
+#: cyberui/data/books.lua cyberui/screens/dossier.lua
+msgid "READING"
+msgstr "ΥΠΟ ΑΝΑΓΝΩΣΗ"
 
 #: cyberui/data/catalogue.lua
 msgid "Frames"
@@ -1100,6 +1104,10 @@ msgid "IN USE"
 msgstr "ΣΕ ΧΡΗΣΗ"
 
 #: cyberui/screens/colourpick.lua
+msgid "NEW"
+msgstr "ΝΕΟ"
+
+#: cyberui/screens/colourpick.lua
 msgid "IN GREY"
 msgstr "ΣΕ ΓΚΡΙ"
 
@@ -1384,10 +1392,6 @@ msgstr "Διάλογοι KOReader"
 #: cyberui/screens/dialogs.lua
 msgid "SWITCH EACH KIND"
 msgstr "ΔΙΑΚΟΠΤΗΣ ΓΙΑ ΚΑΘΕ ΕΙΔΟΣ"
-
-#: cyberui/screens/dossier.lua
-msgid "READING"
-msgstr "ΥΠΟ ΑΝΑΓΝΩΣΗ"
 
 #: cyberui/screens/dossier.lua
 msgid "ON HOLD"
@@ -1939,7 +1943,7 @@ msgstr "Μετάβαση σε"
 msgid "On"
 msgstr "Ενεργό"
 
-#: cyberui/screens/libmenu.lua cyberui/sleep.lua
+#: cyberui/screens/libmenu.lua cyberui/screens/settings.lua cyberui/sleep.lua
 msgid "Off"
 msgstr "Ανενεργό"
 
@@ -2468,6 +2472,18 @@ msgstr "Έκταση"
 #: cyberui/screens/settings.lua
 msgid "SIZE IN THE LIBRARY"
 msgstr "ΜΕΓΕΘΟΣ ΣΤΗ ΒΙΒΛΙΟΘΗΚΗ"
+
+#: cyberui/screens/settings.lua
+msgid "BOOK BADGES"
+msgstr "ΣΗΜΑΝΣΕΙΣ ΒΙΒΛΙΩΝ"
+
+#: cyberui/screens/settings.lua
+msgid "Started and done"
+msgstr "Σε εξέλιξη και τελειωμένα"
+
+#: cyberui/screens/settings.lua
+msgid "All, with unread"
+msgstr "Όλα, και τα μη αναγνωσμένα"
 
 #: cyberui/screens/settings.lua
 msgid "Author under titles"

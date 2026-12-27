@@ -1,13 +1,12 @@
--- A book in a grid: its cover with a status badge, the title under it (and
--- the author, when asked) and a thin progress line. Tap and hold actions come
--- from the caller. Every tile of a grid keeps the same room for its text, so
--- covers and progress lines stay in step whatever the titles are.
+-- A book in a grid: its cover with its progress or a status badge, and the
+-- title under it (and the author, when asked). Tap and hold actions come from
+-- the caller. Every tile of a grid keeps the same room for its text, so covers
+-- stay in step whatever the titles are.
 
 local Books = require("cyberui/data/books")
 local Cover = require("cyberui/ui/cover")
 local Label = require("cyberui/ui/label")
 local Layout = require("cyberui/ui/layout")
-local Progress = require("cyberui/ui/progress")
 local Text = require("cyberui/gfx/text")
 local Theme = require("cyberui/theme")
 
@@ -39,20 +38,19 @@ end
 
 -- Height left for the cover in a tile h tall.
 local function coverHeight(h, o)
-    return h - textHeight(o) - Theme.px(4) - 2 * Theme.get().space.xs
+    return h - textHeight(o) - Theme.get().space.xs
 end
 
--- Build a tile w x h for `path`; o: { on_tap, on_hold, badge, badge_on, lines,
+-- Build a tile w x h for `path`; o: { on_tap, on_hold, badge, badge_style, lines,
 -- author } (a badge given replaces the status one, to mark a selection).
 function BookTile.build(path, _w, h, o)
     local th = Theme.get()
-    local badge, badge_on = Books.badge(path)
-    if o.badge then badge, badge_on = o.badge, o.badge_on end
+    local badge, badge_style = Books.badge(path)
+    if o.badge then badge, badge_style = o.badge, o.badge_style end
     local info = Books.info(path)
     return Layout.Column:new({ gap = th.space.xs, on_tap = o.on_tap, on_hold = o.on_hold, children = {
-        Cover:new({ path = path, height = coverHeight(h, o), badge = badge, badge_on = badge_on }),
+        Cover:new({ path = path, height = coverHeight(h, o), badge = badge, badge_style = badge_style, progress = Books.progress(path) }),
         caption(info.title, info.author, o),
-        Progress:new({ value = Books.state(path).percent, segments = 1, height = Theme.px(4) }),
     } })
 end
 
@@ -65,7 +63,6 @@ function BookTile.folder(folder, _w, h, count, first, o)
         Cover:new({ path = first, title = not first and folder.name or nil, height = coverHeight(h, o),
             folder = true, stack = first ~= nil, count = count }),
         caption(folder.name, nil, o),
-        Layout.Spacer:new({ height = Theme.px(4) }),
     } })
 end
 

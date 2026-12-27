@@ -1,10 +1,11 @@
 -- A book's cover tile in the reader's cover style: ASCII art of the cover
 -- (the default; in colour on colour screens), the cover image, or a typeset
 -- "data card" with the title, author and a pattern, which is also what any
--- style falls back to without a cover. Can carry a small badge (NEW, 64%,
--- DONE). The picture sits in the frame as the cover fit setting says; with
--- `whole` (the one on a book's own page) it is never cropped. A folder shows its first book's cover stacked on two sheets with a
--- FOLDER strip; an empty one a card with a folder icon.
+-- style falls back to without a cover. Can carry a small badge (DONE, HOLD)
+-- and, along its bottom edge, how far a started book is read. The picture sits
+-- in the frame as the cover fit setting says; with `whole` (the one on a book's
+-- own page) it is never cropped. A folder shows its first book's cover stacked
+-- on two sheets with a FOLDER strip; an empty one a card with a folder icon.
 
 local Blitbuffer = require("ffi/blitbuffer")
 local Element = require("cyberui/ui/element")
@@ -153,7 +154,7 @@ function Cover:drawFolderStrip(bb, x, y, th)
 end
 
 -- Draw a cover face: image or data card (an empty slot is just its frame),
--- then badge and folder icon, then the cut corner over all of it.
+-- then progress, badge and folder icon, then the cut corner over all of it.
 function Cover:drawFace(bb, x, y)
     local th = Theme.get()
     local w, h = self.w, self.h
@@ -177,6 +178,7 @@ function Cover:drawFace(bb, x, y)
     end
     if not drawn and (self.path or self.title) then self:drawCard(bb, x, y, th) end
     if self.folder and not self.path then self:drawFolderTab(bb, x, y, th) end
+    if self.progress then self:drawProgress(bb, x, y, th) end
     if self.badge then self:drawBadge(bb, x, y, th) end
     local cut = self:cut(th)
     if cut then
@@ -185,6 +187,34 @@ function Cover:drawFace(bb, x, y)
     else
         Paint.frame(bb, x, y, w, h, stroke, th.c.ink)
     end
+end
+
+-- Height of the progress strip on a cover.
+local function progressHeight()
+    return Text.height("micro") + Theme.px(4)
+end
+
+-- How far the book is read, on a plain strip along the cover's bottom edge so
+-- it reads the same over any picture: a bar and, where there is room, the
+-- percentage.
+function Cover:drawProgress(bb, x, y, th)
+    local hair, pad, h = th.size.hair, Theme.px(5), progressHeight()
+    local sy = y + self.h - h
+    Paint.fill(bb, x, sy, self.w, h, th.c.bg)
+    Paint.fill(bb, x, sy, self.w, hair, th.c.ink)
+    local bw = self.w - 2 * pad
+    if self.w >= Theme.px(70) then
+        local s = Books.percentText(self.progress)
+        local tw = Text.width("micro", s)
+        Text.draw(bb, x + self.w - pad - tw, sy + Theme.px(2), "micro", s, th.c.ink)
+        bw = bw - tw - pad
+    end
+    local bh = Theme.px(6)
+    local by = sy + math.floor((h - bh) / 2)
+    Paint.frame(bb, x + pad, by, bw, bh, hair, th.c.ink)
+    -- (a book just begun still shows a sliver)
+    local filled = math.max(2 * hair + Theme.px(1), math.floor(bw * math.min(1, self.progress) + 0.5))
+    Paint.fill(bb, x + pad, by, filled, bh, th.c.ink)
 end
 
 -- The typeset card: pattern, then a box with title and author at the bottom.
@@ -203,7 +233,7 @@ function Cover:drawCard(bb, x, y, th)
     local box_h = #lines * lh + 2 * pad
     local alh = Text.height("micro")
     if author and w >= Theme.px(70) then box_h = box_h + alh end
-    local bx, by = x + pad, y + h - pad - box_h
+    local bx, by = x + pad, y + h - pad - box_h - (self.progress and progressHeight() or 0)
     Paint.fill(bb, bx, by, w - 2 * pad, box_h, th.c.bg)
     for i, line in ipairs(lines) do
         Text.draw(bb, bx + pad, by + pad + (i - 1) * lh, kind, Text.fit(kind, line, inner), th.c.ink)
@@ -220,9 +250,11 @@ function Cover:drawBadge(bb, x, y, th)
     local pad_r = math.max(pad, self:cut(th) or 0)
     local bw = Text.width("micro", s) + pad + pad_r
     local bh = Text.height("micro") + Theme.px(2)
-    local fill = self.badge_on and th.c.accent or th.c.ink
-    local fg = self.badge_on and th.c.on_accent or th.c.on_ink
+    local style = self.badge_style
+    local fill = style == "on" and th.c.accent or style == "quiet" and th.c.bg or th.c.ink
+    local fg = style == "on" and th.c.on_accent or style == "quiet" and th.c.ink or th.c.on_ink
     Paint.fill(bb, x + self.w - bw, y, bw, bh, fill)
+    if style == "quiet" then Paint.frame(bb, x + self.w - bw, y, bw, bh, th.size.hair, th.c.ink) end
     Text.draw(bb, x + self.w - bw + pad, y + Theme.px(1), "micro", s, fg)
 end
 

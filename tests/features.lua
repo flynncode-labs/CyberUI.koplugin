@@ -1895,10 +1895,9 @@ do
         b = { title = "Nejneobhospodařovávatelnějšími cestami", author = "Autor S Opravdu Dlouhým Příjmením" },
         c = { title = "R.U.R." },
     }
-    local info, state, badge = Books.info, Books.state, Books.badge
+    local info, state = Books.info, Books.state
     Books.info = function(p) return books[p] or info(p) end
     Books.state = function(p) return books[p] and { status = "reading", percent = 0.4 } or state(p) end
-    Books.badge = function(p) if books[p] then return "40%", false end; return badge(p) end
     local wrong = {}
     for _i, scale in ipairs({ 0.8, 1, 1.4 }) do
         Settings.set("text_scale", scale)
@@ -1910,19 +1909,19 @@ do
                 local w = Theme.px(require("cyberui/ui/cover").SIZES[size])
                 local extra, squeeze = BookTile.extra(o)
                 local h = math.floor(w * 1.72) + extra - squeeze
-                local cover_h, bar_y
+                local cover_h, text_y
                 for _l, id in ipairs({ "a", "b", "c", "folder" }) do
                     local tile = id == "folder" and BookTile.folder({ name = books.a.title }, w, h, 3, nil, o) or BookTile.build(id, w, h, o)
                     tile:layout(w, h)
                     local bb = Kit.canvas(w, h)
                     tile:paint(bb, 0, 0)
                     bb:free()
-                    local cover, text, bar_el = tile.children[1], tile.children[2], tile.children[3]
-                    cover_h, bar_y = cover_h or cover.h, bar_y or bar_el.y
-                    if cover.h ~= cover_h or bar_el.y ~= bar_y or cover.h < w / 2 then wrong[#wrong + 1] = where .. " " .. id .. " out of step" end
-                    if bar_el.y + bar_el.h > h then wrong[#wrong + 1] = where .. " " .. id .. " too tall" end
+                    local cover, text = tile.children[1], tile.children[2]
+                    cover_h, text_y = cover_h or cover.h, text_y or text.y
+                    if cover.h ~= cover_h or text.y ~= text_y or cover.h < w / 2 then wrong[#wrong + 1] = where .. " " .. id .. " out of step" end
+                    if #tile.children ~= 2 or text.y + text.h > h then wrong[#wrong + 1] = where .. " " .. id .. " too tall" end
                     for _m, label in ipairs(text.children) do
-                        if label.y + label.h > bar_el.y or #label.shown > 2 then wrong[#wrong + 1] = where .. " " .. id .. " over the bar" end
+                        if label.y + label.h > h or #label.shown > 2 then wrong[#wrong + 1] = where .. " " .. id .. " below the tile" end
                         for _n, line in ipairs(label.shown) do
                             if Text.width(label.kind, line) > w then wrong[#wrong + 1] = where .. " " .. id .. " too wide" end
                         end
@@ -1935,8 +1934,66 @@ do
     end
     Settings.set("text_scale", nil)
     Theme.refresh()
-    Books.info, Books.state, Books.badge = info, state, badge
+    Books.info, Books.state = info, state
     Kit.ok(#wrong == 0, "tiles keep step and their text inside: " .. table.concat(wrong, ", "))
+
+    -- what a cover carries for each reading state and badge setting
+    local STATES = {
+        unopened = { status = "new", percent = 0, opened = false },
+        unread = { status = "new", percent = 0, opened = true },
+        begun = { status = "reading", percent = 0, opened = true },
+        reading = { status = "reading", percent = 0.42, opened = true },
+        sliver = { status = "reading", percent = 0.001, opened = true },
+        done = { status = "complete", percent = 1, opened = true },
+        held = { status = "abandoned", percent = 0.3, opened = true },
+    }
+    -- { badge, its style, progress on the cover, text in the list }
+    local WANT = {
+        [false] = { unopened = {}, unread = {}, begun = {}, reading = { nil, nil, 0.42, "42%" }, sliver = { nil, nil, 0.001, "1%" },
+            done = { "DONE", nil, nil, "DONE" }, held = { "HOLD", "quiet", nil, "HOLD" } },
+        off = { unopened = {}, unread = {}, begun = {}, reading = {}, sliver = {}, done = {}, held = {} },
+        all = { unopened = { "UNREAD", "on", nil, "UNREAD" }, unread = { "UNREAD", "on", nil, "UNREAD" }, begun = { "READING", nil, nil, "READING" },
+            reading = { nil, nil, 0.42, "42%" }, sliver = { nil, nil, 0.001, "1%" },
+            done = { "DONE", nil, nil, "DONE" }, held = { "HOLD", "quiet", nil, "HOLD" } },
+    }
+    local status = Books.status
+    Books.info = function(p) return STATES[p] and { title = "Kniha", author = "Autor" } or info(p) end
+    Books.state = function(p) return STATES[p] or state(p) end
+    Books.status = function(p) return STATES[p] and STATES[p].status or status(p) end
+    local style = Settings.get("cover_style")
+    Settings.set("cover_style", "card")
+    local tw, th = Theme.px(170), Theme.px(300)
+    -- a tile's picture as a string of its bytes
+    local function picture(id, o)
+        local tile = BookTile.build(id, tw, th, o or {})
+        tile:layout(tw, th)
+        local bb = Kit.canvas(tw, th)
+        tile:paint(bb, 0, 0)
+        local s = require("ffi").string(bb.data, bb.stride * bb.h)
+        bb:free()
+        return s, tile.children[1]
+    end
+    for _i, mode in ipairs({ false, "off", "all" }) do
+        Settings.set("book_badges", mode or nil)
+        for id, want in pairs(WANT[mode]) do
+            local name = (mode or "default") .. ", " .. id
+            local _s, cover = picture(id)
+            Kit.ok(cover.badge == want[1] and cover.badge_style == want[2], name .. ": the badge is " .. tostring(cover.badge))
+            Kit.ok(cover.progress == want[3], name .. ": the progress is " .. tostring(cover.progress))
+            Kit.ok(Books.mark(id) == want[4], name .. ": the list says " .. tostring(Books.mark(id)))
+        end
+        Kit.ok(Books.statusText("unread") == "UNREAD" and Books.statusText("reading") == "42%", "home names a book's status whatever the setting")
+        local _s, picked = picture("held", { badge = "PICKED", badge_style = "on" })
+        Kit.ok(picked.badge == "PICKED" and picked.badge_style == "on", "a selection shows whatever the setting")
+    end
+    Settings.set("book_badges", "nonsense")
+    Kit.ok(Books.marks() == "started", "an unknown choice is the default")
+    Settings.set("book_badges", nil)
+    local clean = picture("unopened")
+    Kit.ok(picture("unread") == clean and picture("begun") == clean, "books not started look the same: a clean cover")
+    Kit.ok(picture("reading") ~= clean and picture("sliver") ~= clean and picture("held") ~= clean, "a started or shelved book does not")
+    Settings.set("cover_style", style)
+    Books.info, Books.state, Books.status = info, state, status
 
     -- the second line of a title never costs a row of books
     local Grid = require("cyberui/ui/grid")
