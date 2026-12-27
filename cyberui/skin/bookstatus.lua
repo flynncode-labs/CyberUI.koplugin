@@ -79,7 +79,7 @@ local function review(widget)
     local th = Theme.get()
     local note = widget.summary.note
     local has = note and #note > 0
-    return Panel:new({ shape = "frame", pad = { th.space.m, th.space.m }, height = Theme.px(130),
+    return Panel:new({ outline = "card", pad = { th.space.m, th.space.m }, height = Theme.px(130),
         on_tap = not widget.readonly and function() widget:openReviewDialog() end or nil,
         child = Label:new({ text = has and note or gettext("A few words about the book"), kind = "body", color = has and "ink" or "muted", lines = 5 }) })
 end

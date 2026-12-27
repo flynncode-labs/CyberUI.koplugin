@@ -120,7 +120,7 @@ function Dossier:build()
     -- the saved items as three buttons, each opening its list
     local kinds = Annotations.kinds(path)
     local function count(kind, label)
-        return Button:new({ label = string.format("%02d", #kinds[kind]), sub = label, kind = "number", grow = true, height = Theme.px(64),
+        return Button:new({ label = string.format("%02d", #kinds[kind]), sub = label, kind = "number", outline = "tile", grow = true, height = Theme.px(64),
             on_tap = function() App.push("annotations", { path = path, kind = kind }) end })
     end
     local counts = Layout.Row:new({ gap = th.space.m, children = {
@@ -129,9 +129,9 @@ function Dossier:build()
 
     local offer = Gigs.offer(path)
     local main = offer
-        and Button:new({ label = _("TAKE GIG"), sub = Format.credits(offer.price), icon = "forward", variant = "primary", corners = "tb", grow = true,
+        and Button:new({ label = _("TAKE GIG"), sub = Format.credits(offer.price), icon = "forward", variant = "primary", grow = true,
             on_tap = function() Actions.open(path) end })
-        or Button:new({ label = _("OPEN FILE"), icon = "forward", variant = "primary", corners = "tb", grow = true, on_tap = function() Actions.open(path) end })
+        or Button:new({ label = _("OPEN FILE"), icon = "forward", variant = "primary", grow = true, on_tap = function() Actions.open(path) end })
     local actions = Layout.Row:new({ gap = th.space.s, height = Theme.px(64), children = {
         main,
         Button:new({ label = _("EDIT INFO"), icon = "edit", variant = "tab", kind = "mono_small", on_tap = function() Actions.editDetails(path) end }),

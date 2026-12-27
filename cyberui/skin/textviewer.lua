@@ -47,7 +47,7 @@ local function card(viewer, state)
     state.page = math.max(1, math.min(state.page or 1, pages))
     local shown = {}
     for i = (state.page - 1) * per + 1, math.min(state.page * per, #lines) do shown[#shown + 1] = lines[i] end
-    local body = { Panel:new({ shape = "frame", pad = { th.space.s, th.space.m }, child = Label:new({
+    local body = { Panel:new({ pad = { th.space.s, th.space.m }, child = Label:new({
         text = table.concat(shown, "\n"), kind = kind, width = wrap_w, lines = per }) }) }
     if pages > 1 then
         body[#body + 1] = Dialog.pager(state.page, pages, function(p)
@@ -56,7 +56,7 @@ local function card(viewer, state)
         end)
     end
     local built = Specs.rows(rows(viewer), Specs.verbs)
-    built[#built + 1] = Specs.wide({ text = _("Close"), callback = function() Core.dismiss(viewer) end }, "ghost", "close")
+    built[#built + 1] = Specs.wide({ text = _("Close"), callback = function() Core.dismiss(viewer) end }, "secondary", "close")
     for _i, el in ipairs(built) do body[#body + 1] = el end
     return Dialog.card({ tag = _("// TEXT"), title = viewer.title, rows = body, wide = true }, Screen:getWidth()), pages
 end

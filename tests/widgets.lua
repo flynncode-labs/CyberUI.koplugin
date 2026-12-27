@@ -33,7 +33,7 @@ local function sheet()
             btn("primary", "Resume", { icon = "forward" }), btn("secondary", "Secondary"), btn("soft", "Soft", { sub = "sub line" }),
         } }),
         Layout.Row:new({ gap = 8, children = {
-            btn("chip_on", "Reading"), btn("chip", "Unread"), btn("ghost", "Ghost"), btn("icon", nil, { icon = "search", width = 44 }),
+            btn("chip_on", "Reading"), btn("chip", "Unread"), btn("tab", "Tab"), btn("icon", nil, { icon = "search", width = 44 }),
             btn("secondary", "Locked", { disabled = true }),
         } }),
         Progress:new({ value = 0.64 }),
@@ -42,7 +42,7 @@ local function sheet()
             Controls.Stepper({ value = 6, min = 1, max = 20, format = function(v) return v .. " PG" end }),
         } }),
         Controls.Segmented({ options = { { "Light", "light" }, { "Dark", "dark" }, { "System", "system" } }, value = "dark" }),
-        Panel:new({ shape = "chamfer", label = "Active file", pad = 12, child = Label:new({ text = "Chamfer panel" }) }),
+        Panel:new({ outline = "card", label = "Active file", pad = 12, child = Label:new({ text = "Card panel" }) }),
         Panel:new({ shape = "brackets", label = "Brackets", pad = 12, child = Label:new({ text = "Bracket frame" }) }),
         Panel:new({ shape = "header", title = "$ cat ./now_reading", title_right = "PID 0412", pad = 10,
             child = Label:new({ text = "Header panel" }) }),

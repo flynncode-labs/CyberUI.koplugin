@@ -65,7 +65,7 @@ local function buyDialog(cat, style)
                 end
             end })
         local shown = cat == "jackin" and style.build(sampleBook()) or IdCard.full({ width = width - 2 * th.space.m, styles = { [cat] = style } })
-        return Panel:new({ shape = "frame", pad = th.space.m, fill = "bg", width = width,
+        return Panel:new({ outline = "frame", pad = th.space.m, fill = "bg", width = width,
             child = Layout.Column:new({ gap = th.space.m, children = {
                 shown,
                 Layout.Row:new({ gap = th.space.s, children = { buy,

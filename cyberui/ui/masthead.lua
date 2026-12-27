@@ -42,7 +42,7 @@ function Masthead.build(o)
         lead = Icon:new({ name = "book", size = 28, color = "accent" })
         bars = IdTags.codeBars(32, 96)
     end
-    return Panel:new({ shape = "chamfer", corners = "t", pad = { th.space.s, th.space.m, th.space.s, th.space.s },
+    return Panel:new({ outline = "frame", pad = { th.space.s, th.space.m, th.space.s, th.space.s },
         on_tap = o.on_open, on_hold = function() require("cyberui/screens/settings").pickBannerTitle() end,
         child = Layout.Row:new({ gap = th.space.m, valign = "center", children = {
             lead,

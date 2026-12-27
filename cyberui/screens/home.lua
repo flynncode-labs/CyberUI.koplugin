@@ -63,7 +63,7 @@ local function indexStrip()
             Layout.Spacer:new({ grow = true }),
             Deco.Divider:new({ color = "ink", height = Theme.px(3) }),
         }, height = Theme.px(26) }),
-        Panel:new({ shape = "chamfer", corners = "l", cut = "cut_small", fill = "accent", line = false,
+        Panel:new({ outline = "tile", fill = "accent", line = false,
             pad = { Theme.px(3), th.space.m, Theme.px(3), th.space.xl },
             child = Layout.Row:new({ gap = th.space.xl, children = {
                 Label:new({ text = _("INDEX OK ..."), kind = "mono", color = "on_accent" }),
@@ -83,7 +83,7 @@ local function dateRow(home)
     local th = Theme.get()
     home.streak = Label:new({ text = streakLine(), kind = "mono_small", color = "muted" })
     return Layout.Row:new({ gap = th.space.l, children = {
-        Panel:new({ shape = "chamfer", corners = "l", cut = "cut", fill = "accent2", line = false,
+        Panel:new({ outline = "card", fill = "accent2", line = false,
             width = Theme.px(64), height = Theme.px(64),
             child = Label:new({ text = os.date("%d"), kind = "hero", color = "on_accent2", align = "center" }) }),
         Layout.Column:new({ grow = true, children = {

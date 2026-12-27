@@ -20,7 +20,7 @@ function Tiles.tile(b, sem)
     local usable = s.enabled and s.callback ~= nil
     local danger = usable and sem.danger
     return Panel:new({
-        shape = (usable and not danger) and "chamfer" or "frame", corners = "r", cut = "cut_small",
+        outline = "tile",
         fill = (usable and not danger) and "soft" or nil, line = danger and "accent" or (usable and "soft" or "line"),
         pad = { th.space.m, th.space.xs }, grow = true,
         on_tap = usable and s.callback or nil, on_hold = s.enabled and s.hold_callback or nil,
@@ -39,7 +39,7 @@ function Tiles.symbol(b, sem)
     local s = Specs.read(b)
     local usable = s.enabled and s.callback ~= nil
     return Panel:new({
-        shape = usable and "chamfer" or "frame", corners = "r", cut = "cut_small", fill = usable and "soft" or nil, line = usable and "soft" or "line",
+        outline = "tile", fill = usable and "soft" or nil, line = usable and "soft" or "line",
         pad = { th.space.s, th.space.xs }, grow = true,
         on_tap = usable and s.callback or nil, on_hold = s.enabled and s.hold_callback or nil,
         child = Label:new({ text = sem.symbol, kind = "label", color = usable and "ink" or "muted", align = "center" }),

@@ -92,7 +92,7 @@ end
 local function card(c, _w, h)
     local th = Theme.get()
     local inner_h = h - 2 * th.space.s
-    return Panel:new({ shape = "frame", pad = th.space.s, on_tap = open(c), on_hold = holdSheet(c), child = Layout.Row:new({ gap = th.space.m, children = {
+    return Panel:new({ outline = "card", pad = th.space.s, on_tap = open(c), on_hold = holdSheet(c), child = Layout.Row:new({ gap = th.space.m, children = {
         mosaic(c.books, math.floor(inner_h * 0.75), inner_h),
         Layout.Column:new({ grow = true, gap = th.space.xs, children = {
             Label:new({ text = c.title, kind = "heading" }),
@@ -109,7 +109,7 @@ local function pinned(c)
         fan[i] = Cover:new({ path = c.books[i], width = Theme.px(70), height = Theme.px(100),
             place = "tl", dx = (i - 1) * Theme.px(22), dy = (i - 1) * Theme.px(3) })
     end
-    return Panel:new({ shape = "chamfer", corners = "tb", pad = th.space.l, on_tap = open(c), on_hold = holdSheet(c), child = Layout.Row:new({ gap = th.space.l, children = {
+    return Panel:new({ outline = "card", pad = th.space.l, on_tap = open(c), on_hold = holdSheet(c), child = Layout.Row:new({ gap = th.space.l, children = {
         Layout.Overlay:new({ width = Theme.px(140), height = Theme.px(112), children = fan }),
         Layout.Column:new({ grow = true, gap = th.space.xs, children = {
             Label:new({ text = _("PINNED // QUEUE"), kind = "micro", color = "muted" }),
@@ -173,7 +173,7 @@ function CollectionsScreen:build()
     kids[#kids + 1] = Frame.pager(self, _("CACHE"), function(p) self:setPage(p) end)
     return Frame.page({
         screen = self, title = _("Collections"), path = "/SYS/CACHES/", tab = "collections",
-        actions = { Button:new({ label = _("+ New"), variant = "primary", corners = "r", on_tap = create }) },
+        actions = { Button:new({ label = _("+ New"), variant = "primary", on_tap = create }) },
         body = Layout.Column:new({ gap = th.space.l, children = kids }),
     })
 end

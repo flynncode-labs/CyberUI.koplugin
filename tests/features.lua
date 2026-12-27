@@ -141,7 +141,7 @@ do
             local red = BB.ColorRGB32(255, 0, 0, 255)
             bb:paintRectRGB32(0, 0, 260, 360, red)
             local c = Cover:new({ w = 202, h = 302, image = picture(size[1], size[2]), title = "x" })
-            c.cut = function() return nil end
+            c.cuts = function() return 0, "" end
             c:drawFace(bb, 20, 30)
             local outside, blank = 0, 0
             local stroke = Theme.get().size.stroke
@@ -405,8 +405,8 @@ do
         bb:fill(BB.Color8(0x99))
         face:paint(bb, 0, 0)
         local outside, inside = true, true
-        for i = 0, cut - 2 do
-            for c = 0, cut - i - 2 do
+        for i = 0, cut - 1 do
+            for c = 0, cut - i - 1 do
                 outside = outside and bb:getPixel(c, i):getColor8().a == 0x99 and bb:getPixel(w - 1 - c, h - 1 - i):getColor8().a == 0x99
             end
         end
@@ -2307,6 +2307,100 @@ do
         Kit.ok(g ~= nil, "the library draws with authors " .. (want and "on" or "off"))
     end
     Settings.set("library_author", nil)
+end
+
+---------------------------------------------------------------- outlines
+do
+    local BB = require("ffi/blitbuffer")
+    local Button, Paint = require("cyberui/ui/button"), require("cyberui/gfx/paint")
+    local Label, Panel = require("cyberui/ui/label"), require("cyberui/ui/panel")
+    local Theme = require("cyberui/theme")
+    local big, small = Theme.get().size.cut, Theme.get().size.cut_small
+    local function is(el, cut, corners, what)
+        local c, s = el:cuts()
+        Kit.ok(c == cut and s == corners, what .. ": " .. c .. " " .. s)
+    end
+    for _i, t in ipairs({ { "primary", big, "rl" }, { "secondary", big, "rl" }, { "danger", big, "rl" }, { "icon", big, "rl" }, { "icon_on", big, "rl" },
+        { "soft", small, "r" }, { "chip", small, "r" }, { "chip_on", small, "r" }, { "seg", 0, "" }, { "seg_on", 0, "" }, { "tab", 0, "" }, { "tab_on", 0, "" } }) do
+        is(Button:new({ variant = t[1] }), t[2], t[3], t[1])
+        is(Button:new({ variant = t[1], disabled = true }), t[2], t[3], t[1] .. " that cannot be used keeps its outline")
+    end
+    is(Panel:new({ outline = "frame", trim = function() end, child = Label:new({ text = "x" }) }), 0, "", "a bought frame draws its own edge")
+
+    -- nothing is painted in the corners cut away, whatever fills the box, at night too
+    local cases = {
+        disabled = Button:new({ label = "x", disabled = true }),
+        header = Panel:new({ shape = "header", outline = "frame", title = "T", fill = "bg", child = Label:new({ text = "x" }) }),
+        backdrop = Panel:new({ shape = "header", outline = "frame", title = "T", fill = "bg", child = Label:new({ text = "x" }),
+            backdrop = function(bb, x, y, w, h) Paint.fill(bb, x, y, w, h, Theme.get().c.ink) end }),
+    }
+    for name, el in pairs(cases) do
+        for _i, inverse in ipairs({ 0, 1 }) do
+            el:layout(200, 120)
+            local bb = BB.new(200, 120, BB.TYPE_BB8)
+            bb:fill(BB.Color8(0x99))
+            bb:setInverse(inverse)
+            local ground = bb:getPixel(0, 0):getColor8().a
+            el:paint(bb, 0, 0)
+            local cut, corners = el:cuts()
+            local clean = true
+            for i = 0, cut - 1 do
+                for c = 0, cut - i - 1 do
+                    for spec, at in pairs({ t = { c, i }, r = { 199 - c, i }, b = { 199 - c, 119 - i }, l = { c, 119 - i } }) do
+                        if corners:find(spec) then clean = clean and bb:getPixel(at[1], at[2]):getColor8().a == ground end
+                    end
+                end
+            end
+            Kit.ok(clean, name .. ": the cut corners are left alone" .. (inverse == 1 and " at night" or ""))
+            bb:free()
+        end
+    end
+
+    -- the drawn shape, its press and its shadow cover exactly the same pixels,
+    -- the edge of the diagonals included, by day and at night
+    local Outline = require("cyberui/ui/outline")
+    local W2, H2, M = 90, 60, 4   -- (with a margin, so painting outside the box shows too)
+    local function each(fn)
+        for py = 0, H2 + 2 * M - 1 do for px = 0, W2 + 2 * M - 1 do fn(px, py, py * 1000 + px) end end
+    end
+    local function level(bb, px, py) return bb:getPixel(px, py):getColor8().a end
+    local function canvas(inverse)
+        local bb = BB.new(W2 + 2 * M, H2 + 2 * M, BB.TYPE_BB8)
+        bb:fill(BB.Color8(0x99))
+        bb:setInverse(inverse)
+        return bb, level(bb, 0, 0)
+    end
+    for _i, role in ipairs({ "action", "back", "card", "tile", "frame", "frame_small", "square" }) do
+        local cut, corners = Outline.of(role)
+        local stroke = Theme.get().size.stroke
+        for _j, inverse in ipairs({ 0, 1 }) do
+            local when = role .. (inverse == 1 and " at night" or "")
+            local shape, ground = canvas(inverse)
+            Paint.chamferBox(shape, M, M, W2, H2, cut, corners, stroke, BB.Color8(0x40), BB.Color8(0x10))
+            local line = canvas(inverse)
+            Paint.chamferFrame(line, M, M, W2, H2, cut, corners, stroke, BB.Color8(0x10))
+            local shadow = canvas(inverse)
+            Paint.chamfer(shadow, M, M, W2, H2, cut, corners, BB.Color8(0x10))
+            local pressed, before = shape:copy(), {}
+            pressed:setInverse(inverse)
+            each(function(px, py, k) before[k] = level(pressed, px, py) end)
+            Paint.chamferInvert(pressed, M, M, W2, H2, cut, corners)
+            local press_off, shadow_off, line_off, size = 0, 0, 0, 0
+            each(function(px, py, k)
+                local drawn = level(shape, px, py) ~= ground
+                if drawn then size = size + 1 end
+                if (level(pressed, px, py) ~= before[k]) ~= drawn then press_off = press_off + 1 end
+                if drawn and level(pressed, px, py) ~= 0xFF - before[k] then press_off = press_off + 1 end
+                if (level(shadow, px, py) ~= ground) ~= drawn then shadow_off = shadow_off + 1 end
+                if level(line, px, py) ~= ground and level(shadow, px, py) == ground then line_off = line_off + 1 end
+            end)
+            Kit.ok(size == W2 * H2 - #corners * cut * (cut + 1) / 2, when .. ": the shape is the box without its corners")
+            Kit.ok(press_off == 0, when .. ": a press inverts the whole shape and nothing else, off by " .. press_off)
+            Kit.ok(shadow_off == 0, when .. ": the shadow has the same shape, off by " .. shadow_off)
+            Kit.ok(line_off == 0, when .. ": the line stays inside the shape, off by " .. line_off)
+            shape:free(); line:free(); shadow:free(); pressed:free()
+        end
+    end
 end
 
 Kit.finish("features")

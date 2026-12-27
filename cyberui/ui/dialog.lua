@@ -22,10 +22,10 @@ function Dialog.inner(w, wide)
     return width(w, wide) - 2 * Theme.get().space.xl
 end
 
--- The floating panel every dialog is: a chamfered card of `kids` in a column.
+-- The floating panel every dialog is: a frame around `kids` in a column.
 local function floating(kids, screen_w, gap, align)
     local th = Theme.get()
-    return Panel:new({ shape = "chamfer", corners = "tb", fill = "bg", pad = th.space.xl, width = width(screen_w),
+    return Panel:new({ outline = "frame", fill = "bg", pad = th.space.xl, width = width(screen_w),
         child = Layout.Column:new({ gap = gap or th.space.s, align = align, children = kids }) })
 end
 
@@ -61,7 +61,7 @@ function Dialog.card(o, screen_w)
         kids[#kids + 1] = Label:new({ text = o.title, kind = "title", lines = 2 })
     end
     if o.detail then
-        kids[#kids + 1] = Panel:new({ shape = "frame", pad = { th.space.xs, th.space.m }, child =
+        kids[#kids + 1] = Panel:new({ pad = { th.space.xs, th.space.m }, child =
             Label:new({ text = o.detail, kind = "mono", align = "center" }) })
     end
     if o.text and o.text ~= "" then
@@ -128,9 +128,9 @@ function Dialog.pager(page, pages, show)
     local function go(p) return function() show(p) end end
     return Layout.Row:new({ gap = th.space.s, children = {
         -- (a long press goes to the first or the last page)
-        Button:new({ label = "<", grow = true, variant = page > 1 and "soft" or "ghost", on_tap = page > 1 and go(page - 1) or nil, on_hold = page > 1 and go(1) or nil }),
+        Button:new({ label = "<", grow = true, variant = "soft", disabled = page <= 1, on_tap = page > 1 and go(page - 1) or nil, on_hold = page > 1 and go(1) or nil }),
         Label:new({ text = page .. " / " .. pages, kind = "mono", align = "center" }),
-        Button:new({ label = ">", grow = true, variant = page < pages and "soft" or "ghost", on_tap = page < pages and go(page + 1) or nil, on_hold = page < pages and go(pages) or nil }),
+        Button:new({ label = ">", grow = true, variant = "soft", disabled = page >= pages, on_tap = page < pages and go(page + 1) or nil, on_hold = page < pages and go(pages) or nil }),
     } })
 end
 
@@ -162,7 +162,7 @@ function Dialog.choose(o, close, screen_w, screen_h)
         return Dialog.option(opt, cols > 1, closing(close, opt.on_tap))
     end)
     if pages > 1 then kids[#kids + 1] = Dialog.pager(o.page, pages, o.show) end
-    kids[#kids + 1] = Button:new({ label = o.cancel or _("Close"), variant = "ghost", on_tap = closing(close) })
+    kids[#kids + 1] = Button:new({ label = o.cancel or _("Close"), on_tap = closing(close) })
     return floating(kids, screen_w)
 end
 
@@ -189,10 +189,10 @@ function Dialog.sheet(o, close, screen_w)
         return Button:new({
             icon = a.icon, label = a.label, sub = a.sub, align = "left",
             height = a.sub and Theme.px(58) or nil,
-            variant = a.danger and "danger" or "soft", on_tap = closing(close, a.on_tap),
+            variant = a.danger and "danger" or "soft", outline = "tile", on_tap = closing(close, a.on_tap),
         })
     end)
-    kids[#kids + 1] = Button:new({ label = o.cancel or _("Close"), variant = "ghost", on_tap = closing(close) })
+    kids[#kids + 1] = Button:new({ label = o.cancel or _("Close"), on_tap = closing(close) })
     if o.dock then return Dialog.docked(kids, o.dock, screen_w) end
     return floating(kids, screen_w)
 end
@@ -219,7 +219,7 @@ end
 -- A short notice shown near the bottom of the screen.
 function Dialog.toast(text)
     local th = Theme.get()
-    return Panel:new({ shape = "chamfer", corners = "trbl", cut = "cut_small", fill = "ink", line = "ink",
+    return Panel:new({ outline = "frame_small", fill = "ink", line = "ink",
         pad = { th.space.s, th.space.xl },
         child = Label:new({ text = text, kind = "mono", color = "on_ink" }) })
 end

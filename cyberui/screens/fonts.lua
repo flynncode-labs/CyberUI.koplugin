@@ -34,7 +34,7 @@ end
 -- One font set as a card, its name set in its own face; tapping it picks the set.
 function FontsScreen.card(set, chosen)
     local th = Theme.get()
-    return Panel:new({ shape = chosen and "chamfer" or "frame", corners = "r", fill = chosen and "soft" or nil,
+    return Panel:new({ outline = "card", fill = chosen and "soft" or nil,
         pad = { th.space.s, th.space.m }, on_tap = function() Theme.set("fontset", set.id) end,
         child = Layout.Row:new({ gap = th.space.m, children = {
             Layout.Column:new({ grow = true, children = {

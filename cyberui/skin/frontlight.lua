@@ -40,10 +40,10 @@ local function build(w, popup_of)
     end
     local function close() UIManager:close(w) end
     kids[#kids + 1] = Layout.Row:new({ gap = th.space.s, children = {
-        Button:new({ label = _("Close"), variant = "ghost", grow = true, on_tap = close }),
+        Button:new({ label = _("Close"), grow = true, on_tap = close }),
     } })
     local width = math.min(Screen:getWidth() - 2 * th.space.xl, Theme.px(520))
-    return Panel:new({ shape = "chamfer", corners = "tb", fill = "bg", pad = th.space.xl, width = width,
+    return Panel:new({ outline = "frame", fill = "bg", pad = th.space.xl, width = width,
         child = Layout.Column:new({ gap = th.space.m, children = kids }) })
 end
 

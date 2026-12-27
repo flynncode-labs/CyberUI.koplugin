@@ -1,18 +1,20 @@
--- A container that frames one child in the style's shapes: "chamfer" (cut
--- corners), "frame" (plain outline), "brackets" (corner marks), "header" (an
--- inverted title strip over a frame), "rail" (a bar down the left, or the
--- right with side = "r") or "none".
+-- A container that frames one child in the style's shapes: "box" (an outline),
+-- "header" (an inverted title strip over a box), "brackets" (corner marks),
+-- "rail" (a bar down the left, or the right with side = "r") or "none". The
+-- `outline` of a box says what it is and so which corners are cut: see
+-- ui/outline.lua.
 -- A `label` sits on the border. `backdrop` and `trim` are optional functions
 -- (bb, x, y, w, h, top, pad) that paint behind the content and over the border;
 -- top is the height of the title strip, pad the padding on the left.
 
 local Element = require("cyberui/ui/element")
 local Layout = require("cyberui/ui/layout")
+local Outline = require("cyberui/ui/outline")
 local Paint = require("cyberui/gfx/paint")
 local Text = require("cyberui/gfx/text")
 local Theme = require("cyberui/theme")
 
-local Panel = Element:extend({ shape = "frame", line = "ink", corners = "t", cut = "cut", thick = "stroke", pad = 0 })
+local Panel = Element:extend({ shape = "box", outline = "square", line = "ink", thick = "stroke", pad = 0 })
 
 -- Padding in pixels; a header strip adds to the top.
 function Panel:insets()
@@ -49,6 +51,12 @@ function Panel:naturalWidth()
     return cw + l + r
 end
 
+-- Only a box has corners to cut, and one with a `trim` leaves its edge to that.
+function Panel:cuts()
+    if self.trim or (self.shape ~= "box" and self.shape ~= "header") then return 0, "" end
+    return Outline.of(self.outline)
+end
+
 -- Draw the frame shape, then the label on the border.
 function Panel:draw(bb, x, y)
     local th = Theme.get()
@@ -57,25 +65,25 @@ function Panel:draw(bb, x, y)
     local line = self.line and Theme.color(self.line)
     local fill = self.fill and Theme.color(self.fill)
     local shape = self.shape
-    if shape == "chamfer" and not th.decor.chamfer then shape = "frame" end
     if shape == "brackets" and not th.decor.brackets then shape = "none" end
-    if shape == "chamfer" then
-        Paint.chamferBox(bb, x, y, w, h, th.size[self.cut] or self.cut, self.corners, stroke, fill, line)
-    else
-        if fill then Paint.fill(bb, x, y, w, h, fill) end
-        if self.backdrop then self.backdrop(bb, x, y, w, h, shape == "header" and self:headerHeight() or 0) end
-        if shape == "frame" or shape == "header" then
-            Paint.frame(bb, x, y, w, h, stroke, line)
-        elseif shape == "brackets" then
-            Paint.brackets(bb, x, y, w, h, th.size.bracket, stroke, line)
-        elseif shape == "rail" then
-            local bar = Theme.px(5)
-            Paint.fill(bb, self.side == "r" and x + w - bar or x, y, bar, h, line)
-        end
+    local cut, corners = self:cuts()
+    if fill then Paint.chamfer(bb, x, y, w, h, cut, corners, fill) end
+    if self.backdrop then
+        Paint.keepCorners(bb, x, y, w, h, cut, corners, function()
+            self.backdrop(bb, x, y, w, h, shape == "header" and self:headerHeight() or 0)
+        end)
+    end
+    if shape == "box" or shape == "header" then
+        if line then Paint.chamferFrame(bb, x, y, w, h, cut, corners, stroke, line) end
+    elseif shape == "brackets" then
+        Paint.brackets(bb, x, y, w, h, th.size.bracket, stroke, line)
+    elseif shape == "rail" then
+        local bar = Theme.px(5)
+        Paint.fill(bb, self.side == "r" and x + w - bar or x, y, bar, h, line)
     end
     if shape == "header" then
         local hh = self:headerHeight()
-        Paint.fill(bb, x, y, w, hh, line)
+        Paint.chamfer(bb, x, y, w, hh, cut, (corners:gsub("[bl]", "")), line)   -- (only its top corners are the panel's)
         local pad = th.space.m
         local ty = y + math.floor((hh - Text.height("label")) / 2)
         if self.title then Text.draw(bb, x + pad, ty, "label", Text.fit("label", self.title, w - 2 * pad), th.c.on_ink) end

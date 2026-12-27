@@ -98,7 +98,7 @@ local function card(dialog, field_state)
         rows[#rows + 1] = Button:new({ label = toggle.text, icon = toggle.checked and "check" or nil, variant = "chip",
             on_tap = function() toggle:onTapCheckButton(); Core.redraw(dialog, card(dialog, field_state)) end })
     end
-    for _i, row in ipairs(Specs.rows(Anatomy.liveButtons(dialog))) do rows[#rows + 1] = row end
+    for _i, row in ipairs(Specs.rows(Anatomy.liveButtons(dialog), Specs.out)) do rows[#rows + 1] = row end
     local screen_w = Screen:getWidth()
     return Dialog.card({ tag = _("// INPUT"), title = dialog.title, text = dialog.description,
         lines = 3, rows = rows }, screen_w)

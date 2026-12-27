@@ -24,7 +24,7 @@ Core.register({
         local rows = {
             Layout.Row:new({ children = { Layout.Spacer:new({ grow = true }), code, Layout.Spacer:new({ grow = true }) } }),
             Label:new({ text = widget.text, kind = "mono_small", color = "muted", align = "center", lines = 3 }),
-            Specs.wide({ text = _("Close"), callback = function() Core.dismiss(widget) end }, "ghost", "close"),
+            Specs.wide({ text = _("Close"), callback = function() Core.dismiss(widget) end }, "secondary", "close"),
         }
         return {
             element = Dialog.card({ tag = _("// SCAN"), rows = rows }, Screen:getWidth()),

@@ -35,6 +35,10 @@ function Element:layout(w, h)
     self.h = self.height or h or self:naturalHeight(self.w)
 end
 
+-- How deep its corners are cut and which ones (see ui/outline.lua): none, unless
+-- a subclass has an outline.
+function Element:cuts() return 0, "" end
+
 -- Draw this element's own pixels; subclasses override.
 function Element:draw(_bb, _x, _y) end
 

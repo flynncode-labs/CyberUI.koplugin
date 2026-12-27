@@ -64,5 +64,21 @@ for f in io.popen("find cyberui -name '*.lua' | sort; echo main.lua"):lines() do
         end
     end
 end
+-- Which corners are cut is decided by role in ui/outline.lua, never by a
+-- caller (docs/OUTLINES.md): no `corners`, `cut` or theme cut size anywhere else
+-- but in the drawing code and the artwork.
+local DRAWS = { ["cyberui/gfx/paint.lua"] = true, ["cyberui/ui/outline.lua"] = true, ["cyberui/themes/cyberdeck.lua"] = true }
+for f in io.popen("find cyberui -name '*.lua' | sort"):lines() do
+    if not DRAWS[f] and not f:match("^cyberui/styles/") then
+        local n = 0
+        for src in io.lines(f) do
+            n = n + 1
+            if src:match("[{,%s]corners%s*=%s*\"") or src:match("[{,%s]cut%s*=%s*\"") or src:match("size%.cut") then
+                bad = bad + 1
+                print(string.format("LINT: a corner chosen by hand at %s:%d (name an outline instead)", f, n))
+            end
+        end
+    end
+end
 print(string.format("lint: %d problems", bad))
 os.exit(bad == 0 and 0 or 1)

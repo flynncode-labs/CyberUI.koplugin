@@ -36,7 +36,7 @@ local function row(widget, item, index, total, state)
     if not widget.sort_disabled then
         local function step(by, icon)
             local enabled = index + by >= 1 and index + by <= total
-            return Button:new({ icon = icon, variant = "soft", disabled = not enabled, width = th.size.touch,
+            return Button:new({ icon = icon, variant = "icon", disabled = not enabled, width = th.size.touch,
                 on_tap = enabled and function()
                     widget.marked = index
                     widget:moveItem(by)
@@ -88,7 +88,7 @@ local function build(widget, state)
     local close = Specs.wide({ text = _("Cancel"), callback = function()
         widget:onCancel()
         widget:onClose()
-    end }, "ghost", "close")
+    end }, "secondary", "close")
     local done = Specs.wide({ text = _("Done"), is_enter_default = true, callback = function()
         widget.marked = 0
         widget:onReturn()

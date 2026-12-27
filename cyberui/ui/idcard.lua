@@ -80,7 +80,7 @@ end
 
 -- The card's frame: the title strip over the contents, in the styles of `o`.
 local function cardPanel(o, body, pad)
-    return Panel:new({ shape = "header", title = _("OPERATOR // ID-CARD"), title_right = _("AUTH OK"),
+    return Panel:new({ shape = "header", outline = "frame", title = _("OPERATOR // ID-CARD"), title_right = _("AUTH OK"),
         pad = pad + Theme.px(styleOf(o, "frame").inset or 0), width = o.width, fill = o.width and "bg" or nil,
         backdrop = styleOf(o, "background").draw, trim = styleOf(o, "frame").draw, child = body })
 end
@@ -115,7 +115,7 @@ function IdCard.sample(o)
     local rank = Profile.rank(Profile.hours())
     local plain = o.styles or {}
     local function pick(cat) return plain[cat] or Shop.category(cat).styles[1] end
-    return Panel:new({ shape = "header", title = _("OPERATOR // ID-CARD"), title_right = _("AUTH OK"),
+    return Panel:new({ shape = "header", outline = "frame", title = _("OPERATOR // ID-CARD"), title_right = _("AUTH OK"),
         pad = th.space.m + Theme.px((pick("frame").inset or 0) * 0.6),
         fill = "bg", backdrop = pick("background").draw, trim = pick("frame").draw,
         child = Layout.Row:new({ gap = th.space.m, valign = "center", children = {

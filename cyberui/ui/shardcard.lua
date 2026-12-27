@@ -30,7 +30,7 @@ function ShardCard.build(o)
     o.lines, o.text_kind = o.lines or 3, o.text_kind or "small"
     local pad = th.space.m
     local from = string.format(_("FRAGMENT %d/%d // %s"), o.number or 1, o.of or 1, Books.info(s.path).title)
-    local panel = Panel:new({ shape = "chamfer", corners = "tb", cut = "cut_small", pad = pad, height = o.height,
+    local panel = Panel:new({ outline = "card", pad = pad, height = o.height,
         on_tap = o.on_tap, on_hold = o.on_hold,
         child = Layout.Row:new({ gap = th.space.m, children = {
             Layout.Column:new({ children = { Icon:new({ name = "shard", size = o.icon or 34 }) } }),

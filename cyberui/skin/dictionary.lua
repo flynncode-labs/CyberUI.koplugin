@@ -163,9 +163,9 @@ local function card(dict, state)
     local lines = {}
     for i = 1, #sorted.rest, 2 do lines[#lines + 1] = { sorted.rest[i], sorted.rest[i + 1] } end
     for _i, r in ipairs(Specs.rows(lines)) do kids[#kids + 1] = r end
-    if sorted.close then kids[#kids + 1] = Specs.wide(sorted.close, "ghost") end
+    if sorted.close then kids[#kids + 1] = Specs.wide(sorted.close, "secondary") end
     local width = math.min(Screen:getWidth() - 2 * th.space.m, Theme.px(large and 760 or 620))
-    return Panel:new({ shape = "chamfer", corners = "tb", fill = "bg", pad = th.space.xl, width = width,
+    return Panel:new({ outline = "frame", fill = "bg", pad = th.space.xl, width = width,
         child = Layout.Column:new({ gap = th.space.s, children = kids }) })
 end
 

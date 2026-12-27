@@ -2,6 +2,7 @@
 -- so it stays fast in any rotation: plain and chamfered boxes, outlines, corner
 -- brackets, stripes, barcodes and ruler ticks. Colours come from the theme.
 
+local Blitbuffer = require("ffi/blitbuffer")
 local Color = require("cyberui/theme/color")
 
 local Paint = {}
@@ -59,13 +60,14 @@ function Paint.chamferFrame(bb, x, y, w, h, cut, spec, t, c)
     fill(bb, x + (bl and cut or 0), y + h - t, w - (bl and cut or 0) - (br and cut or 0), t, c)
     fill(bb, x, y + (tl and cut or 0), t, h - (tl and cut or 0) - (bl and cut or 0), c)
     fill(bb, x + w - t, y + (tr and cut or 0), t, h - (tr and cut or 0) - (br and cut or 0), c)
-    -- the diagonals, one short run per row
+    -- the diagonals, one short run per row, starting on the first pixel Paint.chamfer
+    -- fills: line, fill, shadow and press all share that edge
     for i = 0, cut - 1 do
         local inset = cut - i
-        if tl then fill(bb, x + inset - 1, y + i, diag, 1, c) end
-        if tr then fill(bb, x + w - inset + 1 - diag, y + i, diag, 1, c) end
-        if bl then fill(bb, x + inset - 1, y + h - 1 - i, diag, 1, c) end
-        if br then fill(bb, x + w - inset + 1 - diag, y + h - 1 - i, diag, 1, c) end
+        if tl then fill(bb, x + inset, y + i, diag, 1, c) end
+        if tr then fill(bb, x + w - inset - diag, y + i, diag, 1, c) end
+        if bl then fill(bb, x + inset, y + h - 1 - i, diag, 1, c) end
+        if br then fill(bb, x + w - inset - diag, y + h - 1 - i, diag, 1, c) end
     end
 end
 
@@ -108,6 +110,47 @@ function Paint.chamferBox(bb, x, y, w, h, cut, spec, t, fill_c, line_c)
     if line_c then Paint.chamferFrame(bb, x, y, w, h, cut, spec, t, line_c) end
 end
 
+-- Run fn(), which paints in the box, and put back what was under the corners
+-- a chamfer cuts away (for painting that knows only whole boxes).
+function Paint.keepCorners(bb, x, y, w, h, cut, spec, fn)
+    cut = math.min(cut, floor(w / 2), floor(h / 2))
+    if cut <= 0 or spec == "" then return fn() end
+    local tl, tr, br, bl = corners(spec)
+    local kept = {}
+    local function keep(on, cx, cy, top, left)
+        if not on then return end
+        local under = Blitbuffer.new(cut, cut, bb:getType())
+        under:setInverse(bb:getInverse())
+        under:blitFrom(bb, 0, 0, cx, cy, cut, cut)
+        kept[#kept + 1] = { under, cx, cy, top, left }
+    end
+    keep(tl, x, y, true, true); keep(tr, x + w - cut, y, true, false)
+    keep(bl, x, y + h - cut, false, true); keep(br, x + w - cut, y + h - cut, false, false)
+    fn()
+    for _i, k in ipairs(kept) do
+        for row = 0, cut - 1 do
+            local n = k[4] and cut - row or row + 1
+            local from = k[5] and 0 or cut - n
+            bb:blitFrom(k[1], k[2] + from, k[3] + row, from, row, n, 1)
+        end
+        k[1]:free()
+    end
+end
+
+-- Invert a box with chamfered corners (a pressed button).
+function Paint.chamferInvert(bb, x, y, w, h, cut, spec)
+    cut = math.min(cut, floor(w / 2), floor(h / 2))
+    if cut <= 0 then return bb:invertRect(x, y, w, h) end
+    local tl, tr, br, bl = corners(spec)
+    bb:invertRect(x, y + cut, w, h - 2 * cut)
+    for i = 0, cut - 1 do
+        local inset = cut - i
+        local lt, rt, lb, rb = tl and inset or 0, tr and inset or 0, bl and inset or 0, br and inset or 0
+        bb:invertRect(x + lt, y + i, w - lt - rt, 1)
+        bb:invertRect(x + lb, y + h - 1 - i, w - lb - rb, 1)
+    end
+end
+
 -- Corner brackets at the four corners of a box, arms `len` long.
 function Paint.brackets(bb, x, y, w, h, len, t, c)
     len = math.min(len, floor(w / 2), floor(h / 2))
@@ -115,13 +158,6 @@ function Paint.brackets(bb, x, y, w, h, len, t, c)
     fill(bb, x + w - len, y, len, t, c); fill(bb, x + w - t, y, t, len, c)
     fill(bb, x, y + h - t, len, t, c); fill(bb, x, y + h - len, t, len, c)
     fill(bb, x + w - len, y + h - t, len, t, c); fill(bb, x + w - t, y + h - len, t, len, c)
-end
-
--- Square brackets on the left and right sides of a box, arms `arm` long.
-function Paint.sideBrackets(bb, x, y, w, h, arm, t, c)
-    fill(bb, x, y, t, h, c); fill(bb, x + w - t, y, t, h, c)
-    fill(bb, x, y, arm, t, c); fill(bb, x, y + h - t, arm, t, c)
-    fill(bb, x + w - arm, y, arm, t, c); fill(bb, x + w - arm, y + h - t, arm, t, c)
 end
 
 -- Stripes across a box: "h" horizontal, "v" vertical, "d" rising diagonal,

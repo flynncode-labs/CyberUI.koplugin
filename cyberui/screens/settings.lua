@@ -302,7 +302,7 @@ function SettingsScreen:speed()
                 save("park_reader", on)
                 if not on then require("cyberui/park").finish() end
             end })),
-        Panel:new({ shape = "frame", pad = th.space.m, child = Layout.Column:new({ gap = th.space.xs, children = {
+        Panel:new({ outline = "card", pad = th.space.m, child = Layout.Column:new({ gap = th.space.xs, children = {
             Label:new({ text = _("PARKING // WHAT IT COSTS"), kind = "micro", color = "muted" }),
             Label:new({ text = _("Going home puts the book away instead of closing it. KOReader closes it for real when you open a different book, after 30 seconds of not touching the screen, or when you open KOReader's menu or its file browser."),
                 kind = "small", lines = 5 }),
@@ -321,7 +321,7 @@ function SettingsScreen:speed()
                 App.toast(string.format(_.n("%d book indexed", "%d books indexed", Library.count() or 0), Library.count() or 0))
                 App.update()
             end })),
-        Panel:new({ shape = "frame", pad = th.space.m, child = Layout.Column:new({ gap = th.space.xs, children = {
+        Panel:new({ outline = "card", pad = th.space.m, child = Layout.Column:new({ gap = th.space.xs, children = {
             Label:new({ text = _("HOW CYBERUI STAYS FAST"), kind = "micro", color = "muted" }),
             Label:new({ text = _("Home stays loaded while you read, so closing a book is a redraw, not a rebuild. Everything is drawn with flat shapes and refreshed only where it changed."),
                 kind = "small", lines = 4 }),
@@ -333,7 +333,7 @@ end
 local SUPPORT_URL = "https://buymeacoffee.com/emirertorer"
 local function supportPanel()
     local th = Theme.get()
-    return Panel:new({ shape = "header", title = _("SUPPORT // KEEP THE DECK ALIVE"), pad = th.space.m,
+    return Panel:new({ shape = "header", outline = "card", title = _("SUPPORT // KEEP THE DECK ALIVE"), pad = th.space.m,
         child = Layout.Row:new({ gap = th.space.l, valign = "center", children = {
             QRCode:new({ text = SUPPORT_URL, size = 150 }),
             Layout.Column:new({ grow = true, gap = th.space.s, children = {

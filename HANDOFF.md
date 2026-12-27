@@ -1,56 +1,46 @@
-# Předání: issue #10, stálé rozložení ACTIVE_FILE a obálka na celou výšku
+# Předání: issue #14, jednotné rohy na všech obrazovkách
 
-**Stav:** hotovo, na pokyn Flynna sloučeno do `main` přes PR #12 a nasazeno na Apollu (27. 12. 2026) spolu s PR #11. Felix schválil revizi `46ca989` (testy sám neopakoval). Flynn to na Apollu potvrdil, issue #10 je uzavřené.
+**Stav:** na pokyn Flynna sloučeno do `main` přes PR #15 a nasazeno na Apollu (27. 12. 2026) z `f1a24c4`. Součty všech 326 souborů sedí a všech 201 lua souborů se na zařízení načte. Felix revizi schválil. KOReader při nasazení neběžel, vzhled na e-inku zatím nikdo nevyzkoušel.
 
 ## Změny
 
-- `cyberui/screens/home.lua`: název má vždy místo na dva řádky a jednořádkový sedí dole u autora. Výšku panelu určuje sloupec s údaji, který je u každé knihy stejně vysoký. Obálka má stejnou výšku a poměr stran 2 : 3.
-- `cyberui/data/covers.lua`, `cyberui/ui/cover.lua`: obálka si může vynutit Fill and crop (`whole = "fill"`) bez ohledu na nastavení. Používá to jen panel ACTIVE_FILE, nastavení ani jiné obrazovky se nemění.
-- `cyberui/ui/label.lua`: text jde zarovnat ke spodku svého místa (`valign = "bottom"`).
-- `tests/e2e/activefile.lua` (nový scénář), jedna kontrola v `tests/features.lua`, CHANGELOG.
-
-## Rozměry na Apollu (1272 × 1696)
-
-| | Před, 1 řádek | Před, 2 řádky | Teď, vždy |
-|---|---|---|---|
-| Výška panelu | 440 px | 502 px | 502 px |
-| Obálka | 221 × 323 | 221 × 323 | 294 × 442 |
-| Začátek RECENT_FILES a menu | 869 | 931 | 931 |
-
-Výška je tedy dnešní dvouřádková. U knih s krátkým názvem začíná menu o 62 px níž než dřív a jeho tlačítka jsou o něco nižší.
+- `cyberui/ui/outline.lua` (nový): sedm pojmenovaných obrysů a dvě hloubky zkosení. Pravidla, záměrné výjimky a seznam obrazovek jsou v [docs/OUTLINES.md](docs/OUTLINES.md).
+- `cyberui/ui/button.lua`, `panel.lua`, `cover.lua`, `avatar.lua`, `statusrow.lua`, `cyberui/host.lua`: tvar určuje role. Výběr, stisk ani nedostupnost ho nemění a stín i stisk kopírují obrys.
+- `cyberui/gfx/paint.lua`: `keepCorners` nechá pod zkosením to, co tam bylo, a `chamferInvert` invertuje jen tvar tlačítka. Boční závorky odpadly. Tah diagonály leží uvnitř stejné masky jako výplň, stín a stisk (výhrada z review, dřív ji o pixel přesahoval).
+- Obrazovky a vzhled dialogů KOReaderu: ručně zadané rohy nahradily role. Cancel a Close jsou všude obrysové tlačítko.
+- `tests/lint.lua` hlásí rohy zadané ručně, `tests/features.lua` hlídá role a čistotu rohů i v nočním režimu, `tests/e2e/corners.lua` (nový) fotí obrazovky a vypisuje rozměry všech prvků.
 
 ## Ověření
 
-KOReader nightly v2026.07.2-451 pro macOS, bez okna, displej bez barev.
+KOReader nightly v2026.07.2-451 pro macOS, bez okna, 1272 × 1696.
 
-- r1 #10 | T2: poloha všech částí u šesti knih (1 a 2 řádky, velmi dlouhý název i autor s diakritikou, bez autora, bez obálky, široká a úzká obálka), ASCII styl, klepnutí na obálku a RESUME | `activefile` 113 PASS / 0 FAIL; `coverfit` 8 / 0; sady widgets, screens, features, typing, stats, install 2179 / 0; lint a překlady 0 problémů | na původním kódu `activefile` 40 FAIL = reprodukce (PRODUCT, opraveno) | bugs 1
-- `tests/e2e/homefit.lua` selže (TEST): hledá sloupec, který domovská obrazovka už nemá. Stejně selže i s pluginem 1.6.1, neopravoval jsem ho.
-- Názvy `1 Jurský park` a `Dům v blankytně modrém moři` jsou v testu dosazené ke zkušebním knihám s kreslenými obálkami.
-- Na Apollu: součty všech 325 souborů sedí a všech 200 souborů Lua se v tamním LuaJITu načte bez chyby.
-- Flynn na Apollu potvrdil vzhled i se skutečnými obálkami.
+- r1 #14 | T2: rozměry a poloha všech 5431 prvků na 51 snímcích shodné s verzí před změnou (`84786b7`); po sjednocení hloubky ikon porovnáno znovu, liší se jen volné místo na disku, náhodné ID a cesta běhu | `corners` 44 PASS / 0 FAIL; `activefile` (#10) 113 / 0; `coverfit` (#2) 8 / 0; `topbarlooks` (#4) 5 / 0; `pressed` 25 / 0; `skins` 21 / 0; `skininput` 14 / 0; `ownkeyboard` 10 / 0; sady widgets, screens, features, typing, stats, install 2210 / 0; lint a překlady 0 problémů | bugs 0
+- r2 #14 (oprava masky diagonály po review) | T2: nový pixelový test všech sedmi obrysů ve dne i v noci (obrys = stisk = stín), na `b93f7de` selže, po opravě projde; rozměry 5431 prvků beze změny, na snímcích se posunuly jen diagonály o pixel | sady 2266 / 0; všech osm scénářů z r1 znovu se stejnými počty, 0 FAIL; lint a překlady 0 problémů | bugs 1 (opraveno)
+- Noční režim: domovská obrazovka, sbírky, launcher, diagnostika, ID karta a jeden jack-in prohlédnuté na snímcích.
+- Jen ve zdrojáku: shards, koš, ořez fotky, Deck, karty vydání, nákup v obchodě a část dialogů KOReaderu (slovník, světlo, síť, řazení, stav knihy). Používají stejné prvky.
 
-Snímky v `docs/issue-10/`: `before.png`, `after.png`, `edge-cases.png`. Spuštění: `tests/emulator/bin/e2e <repo> tests/e2e/activefile.lua` (KOReader pro testy je na Aresu v hlavním checkoutu `~/Flynncode/CyberUI.koplugin/tests/emulator`, mimo git).
+Snímky v `docs/issue-14/`: `screens.png` a `panels.png` (před a po), `settings-night.png`. Jsou z revize `b93f7de`, pixelový posun diagonál na nich není.
+
+## K posouzení
+
+- ID karta na domovské obrazovce leží levým horním rohem přesně na černé dlaždici s datem, takže tam její zkosení splývá. Jinde vidět je.
 
 ## Zkouška na Apollu
 
-1. V RECENT_FILES klepni na `1 Jurský park`, pak na `Dům v blankytně modrém moři`: autor, průběh, Resume, seznam i menu zůstanou na místě.
-2. Obálka sahá od horního okraje názvu po spodek Resume, není zdeformovaná a má zkosený roh.
-3. Spodní položka menu i patička jsou celé vidět.
-4. Resume otevře knihu, klepnutí na obálku její detail.
+1. Domů, Library, Caches, Log, System a SYS: tlačítka a ikony mají zkosený pravý horní a levý dolní roh, karty a filtry pravý horní.
+2. Přepni filtr, mřížku a seznam: tvar ani poloha se nezmění.
+3. Search: klávesy jsou hranaté, zkosený je jen SEARCH. Cancel vypadá jako ostatní tlačítka.
+4. Klepni na avatar a kartu zavři: v rozích nesmí zůstat stopy.
+5. Krátce stiskni několik tlačítek, i v nočním režimu: invertuje se celé tlačítko včetně šikmé hrany.
 
-## Navazující oprava: invertovaný avatar na e-inku
-
-**Stav:** na pokyn Flynna sloučeno do `main` přes PR #13 a nasazeno na Apollu (27. 12. 2026), součty všech 325 souborů sedí. Felix to nekontroloval. Chování na skutečném e-inku zatím nikdo nevyzkoušel.
-
-- Flynn na Apollu zjistil, že po klepnutí na avatar a zavření karty zůstane avatar invertovaný. Na screenshotu to vidět není, protože paměť displeje je správně.
-- Příčina (už z 1.6.1): stisk prvek na panelu invertuje, ale otevření dialogu pak obnovilo jen plochu dialogu. Týkalo se to každého prvku, který otevře dialog jinde na obrazovce.
-- Oprava: `dirty` v `cyberui/app.lua` obnoví i stisknutý prvek, když leží mimo obnovovanou plochu.
-- r2 | T2: scénář `tests/e2e/pressed.lua` napodobuje e-ink, tedy porovnává paměť s tím, co se na panel opravdu poslalo; pět prvků na domovské obrazovce | 25 PASS / 0 FAIL, na původním kódu 10 FAIL = reprodukce (PRODUCT, opraveno); `activefile` 113 / 0; sady 2179 / 0; lint a překlady 0 problémů | bugs 1
-- Zkouška na Apollu: klepni na avatar a zavři kartu, podrž prst na tlačítku HISTORY a zavři dotaz. Nic nesmí zůstat tmavé.
+Návrat: ukonči KOReader a v `koreader/` nahraď `plugins/CyberUI.koplugin` složkou `cyberui-backup/84786b7-rohy/CyberUI.koplugin`. Nastavení z doby před nasazením je vedle v `settings`.
 
 ## Z dřívějška
 
+- Issue #10 (stálé rozložení ACTIVE_FILE, PR #12) a oprava invertovaného avataru (PR #13) jsou v `main` i na Apollu. Vzhled #10 Flynn potvrdil, u #13 zbývá zkusit na e-inku avatar a podržení HISTORY.
+- `tests/e2e/homefit.lua` selže i s pluginem 1.6.1: hledá sloupec, který domovská obrazovka už nemá.
+- KOReader pro testy je na Aresu v hlavním checkoutu `~/Flynncode/CyberUI.koplugin/tests/emulator`, mimo git.
 - Issues #1 až #4 a oprava avataru (PR #9) jsou v `main` i na Apollu; podrobnosti v historii tohoto souboru.
 - PR #11: aktualizace se nabízejí jen z `flynncode-labs/CyberUI.koplugin`, kde zatím žádné vydání není. Vydání musí mít tag vyšší než `v1.6.1`, stejnou verzi v `cyberui/version.lua` a přiložený zip z `tools/build-release.sh`. Verze z původního repa je potřeba převzít ručně.
-- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení; stav před PR #13 v `a1315b5-avatar-inverze`: `app.lua` a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
+- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení; stav před PR #13 v `a1315b5-avatar-inverze`: `app.lua` a nastavení; stav před #14 v `84786b7-rohy`: celý plugin a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
 - U #4 zůstal neověřený zapnutý WireGuard a vypnutý `apollo-ssh`.

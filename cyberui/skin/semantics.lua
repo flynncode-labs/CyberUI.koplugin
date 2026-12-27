@@ -83,6 +83,11 @@ function Semantics.verb(text)
     return nil
 end
 
+-- Does a button only leave the dialog?
+function Semantics.leaves(text)
+    return text == koreader("Cancel") or text == koreader("Close")
+end
+
 -- The buttons of KOReader's dialog for a saved highlight (tapped on the page),
 -- found by their text as KOReader writes it: { text or glyph, context, then
 -- what they are }. The ones drawn as symbols are matched by the symbol; the four

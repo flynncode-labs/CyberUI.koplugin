@@ -14,6 +14,7 @@ local Ascii = require("cyberui/gfx/ascii")
 local Books = require("cyberui/data/books")
 local Covers = require("cyberui/data/covers")
 local Icons = require("cyberui/gfx/icons")
+local Outline = require("cyberui/ui/outline")
 local Paint = require("cyberui/gfx/paint")
 local Settings = require("cyberui/settings")
 local Text = require("cyberui/gfx/text")
@@ -115,11 +116,9 @@ function Cover.style()
     return Settings.get("cover_images") and "image" or "ascii"
 end
 
--- How deep the tile's top-right corner is cut, or nil when the style has
--- no chamfers.
-function Cover:cut(th)
-    if not th.decor.chamfer then return nil end
-    return self.w >= Theme.px(120) and th.size.cut or th.size.cut_small
+-- A card, or a tile when it is small.
+function Cover:cuts()
+    return Outline.of(self.w >= Theme.px(120) and "card" or "tile")
 end
 
 -- Draw the tile. A folder (stack = true) is its first book's cover with two
@@ -132,11 +131,11 @@ function Cover:draw(bb, x, y)
     local stroke = th.size.stroke
     Paint.fill(bb, x, y, w, h, th.c.bg)
     -- the sheets behind, offset up and to the right
-    Paint.frame(bb, x + 2 * off, y, w - 2 * off, h - 2 * off, stroke, th.c.muted)
-    Paint.fill(bb, x + off, y + off, w - 2 * off, h - 2 * off, th.c.bg)
-    Paint.frame(bb, x + off, y + off, w - 2 * off, h - 2 * off, stroke, th.c.ink)
+    self.w, self.h = w - 2 * off, h - 2 * off   -- (each sheet is the size of the front cover)
+    local cut, corners = self:cuts()
+    Paint.chamferFrame(bb, x + 2 * off, y, self.w, self.h, cut, corners, stroke, th.c.muted)
+    Paint.chamferBox(bb, x + off, y + off, self.w, self.h, cut, corners, stroke, th.c.bg, th.c.ink)
     -- the front cover
-    self.w, self.h = w - 2 * off, h - 2 * off
     self:drawFace(bb, x, y + 2 * off)
     self:drawFolderStrip(bb, x, y + 2 * off, th)
     self.w, self.h = w, h
@@ -181,13 +180,9 @@ function Cover:drawFace(bb, x, y)
     if self.folder and not self.path then self:drawFolderTab(bb, x, y, th) end
     if self.progress then self:drawProgress(bb, x, y, th) end
     if self.badge then self:drawBadge(bb, x, y, th) end
-    local cut = self:cut(th)
-    if cut then
-        Paint.cutCorners(bb, x, y, w, h, cut, "r", th.c.bg)
-        Paint.chamferFrame(bb, x, y, w, h, cut, "r", stroke, th.c.ink)
-    else
-        Paint.frame(bb, x, y, w, h, stroke, th.c.ink)
-    end
+    local cut, corners = self:cuts()
+    Paint.cutCorners(bb, x, y, w, h, cut, corners, th.c.bg)
+    Paint.chamferFrame(bb, x, y, w, h, cut, corners, stroke, th.c.ink)
 end
 
 -- Height of the progress strip on a cover.
@@ -248,7 +243,7 @@ end
 function Cover:drawBadge(bb, x, y, th)
     local s = Text.fit("micro", self.badge)
     local pad = Theme.px(4)
-    local pad_r = math.max(pad, self:cut(th) or 0)
+    local pad_r = math.max(pad, (self:cuts()))
     local bw = Text.width("micro", s) + pad + pad_r
     local bh = Text.height("micro") + Theme.px(2)
     local style = self.badge_style
