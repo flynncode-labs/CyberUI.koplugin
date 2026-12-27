@@ -1,6 +1,6 @@
 # Předání: issue #10, stálé rozložení ACTIVE_FILE a obálka na celou výšku
 
-**Stav:** hotovo, na pokyn Flynna sloučeno do `main` přes PR #12 a nasazeno na Apollu (27. 12. 2026) spolu s PR #11. Felix schválil revizi `46ca989` (testy sám neopakoval). Issue #10 zůstává otevřené, dokud ho Flynn na Apollu nevyzkouší.
+**Stav:** hotovo, na pokyn Flynna sloučeno do `main` přes PR #12 a nasazeno na Apollu (27. 12. 2026) spolu s PR #11. Felix schválil revizi `46ca989` (testy sám neopakoval). Flynn to na Apollu potvrdil, issue #10 je uzavřené.
 
 ## Změny
 
@@ -27,7 +27,7 @@ KOReader nightly v2026.07.2-451 pro macOS, bez okna, displej bez barev.
 - `tests/e2e/homefit.lua` selže (TEST): hledá sloupec, který domovská obrazovka už nemá. Stejně selže i s pluginem 1.6.1, neopravoval jsem ho.
 - Názvy `1 Jurský park` a `Dům v blankytně modrém moři` jsou v testu dosazené ke zkušebním knihám s kreslenými obálkami.
 - Na Apollu: součty všech 325 souborů sedí a všech 200 souborů Lua se v tamním LuaJITu načte bez chyby.
-- Neověřeno: spuštění v KOReaderu na Apollu, vzhled na e-inku a skutečné obálky.
+- Flynn na Apollu potvrdil vzhled i se skutečnými obálkami.
 
 Snímky v `docs/issue-10/`: `before.png`, `after.png`, `edge-cases.png`. Spuštění: `tests/emulator/bin/e2e <repo> tests/e2e/activefile.lua` (KOReader pro testy je na Aresu v hlavním checkoutu `~/Flynncode/CyberUI.koplugin/tests/emulator`, mimo git).
 
@@ -38,9 +38,19 @@ Snímky v `docs/issue-10/`: `before.png`, `after.png`, `edge-cases.png`. Spušt�
 3. Spodní položka menu i patička jsou celé vidět.
 4. Resume otevře knihu, klepnutí na obálku její detail.
 
+## Navazující oprava: invertovaný avatar na e-inku
+
+**Stav:** na pokyn Flynna sloučeno do `main` přes PR #13 a nasazeno na Apollu (27. 12. 2026), součty všech 325 souborů sedí. Felix to nekontroloval. Chování na skutečném e-inku zatím nikdo nevyzkoušel.
+
+- Flynn na Apollu zjistil, že po klepnutí na avatar a zavření karty zůstane avatar invertovaný. Na screenshotu to vidět není, protože paměť displeje je správně.
+- Příčina (už z 1.6.1): stisk prvek na panelu invertuje, ale otevření dialogu pak obnovilo jen plochu dialogu. Týkalo se to každého prvku, který otevře dialog jinde na obrazovce.
+- Oprava: `dirty` v `cyberui/app.lua` obnoví i stisknutý prvek, když leží mimo obnovovanou plochu.
+- r2 | T2: scénář `tests/e2e/pressed.lua` napodobuje e-ink, tedy porovnává paměť s tím, co se na panel opravdu poslalo; pět prvků na domovské obrazovce | 25 PASS / 0 FAIL, na původním kódu 10 FAIL = reprodukce (PRODUCT, opraveno); `activefile` 113 / 0; sady 2179 / 0; lint a překlady 0 problémů | bugs 1
+- Zkouška na Apollu: klepni na avatar a zavři kartu, podrž prst na tlačítku HISTORY a zavři dotaz. Nic nesmí zůstat tmavé.
+
 ## Z dřívějška
 
 - Issues #1 až #4 a oprava avataru (PR #9) jsou v `main` i na Apollu; podrobnosti v historii tohoto souboru.
 - PR #11: aktualizace se nabízejí jen z `flynncode-labs/CyberUI.koplugin`, kde zatím žádné vydání není. Vydání musí mít tag vyšší než `v1.6.1`, stejnou verzi v `cyberui/version.lua` a přiložený zip z `tools/build-release.sh`. Verze z původního repa je potřeba převzít ručně.
-- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
+- Zálohy na Apollu jsou v `koreader/cyberui-backup` (stav před #10 a #11 v `ef989fb-aktivni-kniha`: pět vyměněných souborů a nastavení; stav před PR #13 v `a1315b5-avatar-inverze`: `app.lua` a nastavení), verze 1.6.1 s nastavením i na Aresu v `~/Flynncode/Backups/Apollo`.
 - U #4 zůstal neověřený zapnutý WireGuard a vypnutý `apollo-ssh`.
