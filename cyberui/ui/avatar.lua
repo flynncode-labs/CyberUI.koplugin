@@ -24,16 +24,17 @@ local function glyph(seed)
     return rows
 end
 
--- Draw the photo or the glyph in a frame.
+-- Draw the photo or the glyph in a frame. Nothing is painted outside the cut
+-- corners: on home they reach the line of the panel around it.
 function Avatar:draw(bb, x, y)
     local th = Theme.get()
     local w, h = self.w, self.h
     local stroke = th.size.stroke
     local cut = th.size[self.cut]
     local photo = Profile.photo(math.min(w, h) - 2 * stroke)
-    Paint.fill(bb, x, y, w, h, th.c.bg)
+    Paint.chamfer(bb, x, y, w, h, cut, "tb", th.c.bg)
     if photo then
-        bb:blitFrom(photo, x + stroke, y + stroke, 0, 0, photo:getWidth(), photo:getHeight())
+        Paint.chamferImage(bb, photo, x, y, w, h, cut, "tb", stroke)
     else
         local inner = math.min(w, h) - 2 * stroke
         local pad = math.floor(inner / 12)
@@ -46,7 +47,6 @@ function Avatar:draw(bb, x, y)
             end
         end
     end
-    Paint.cutCorners(bb, x, y, w, h, cut, "tb", th.c.bg)
     Paint.chamferFrame(bb, x, y, w, h, cut, "tb", stroke, th.c.ink)
 end
 
