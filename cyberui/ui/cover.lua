@@ -4,8 +4,9 @@
 -- style falls back to without a cover. Can carry a small badge (DONE, HOLD)
 -- and, along its bottom edge, how far a started book is read. The picture sits
 -- in the frame as the cover fit setting says; with `whole` (the one on a book's
--- own page) it is never cropped, and `whole = "fill"` always fills the frame. A folder shows its first book's cover stacked
--- on two sheets with a FOLDER strip; an empty one a card with a folder icon.
+-- own page) it is never cropped, and `whole = "fill"` always fills the frame.
+-- A folder shows its first book's cover stacked on two sheets with a FOLDER
+-- strip; an empty one a card with a folder icon.
 
 local Blitbuffer = require("ffi/blitbuffer")
 local Element = require("cyberui/ui/element")
