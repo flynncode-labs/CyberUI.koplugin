@@ -19,13 +19,16 @@ local TCP_LISTEN = "0A"   -- the state column of /proc/net/tcp
 local IFF_UP = 1          -- the lowest bit of an interface's flags
 local SIGNAL_KEEP = 30    -- seconds a signal reading is kept (every screen has the bar)
 
--- A whole small system file, or nil.
+local ENOENT, ENOTDIR = 2, 20   -- how the system says "there is no such file"
+
+-- A whole small system file, or nil and whether that is because there is no such
+-- file (and not because it cannot be read).
 local function read(path)
-    local f = io.open(Netstate.ROOT .. path, "r")
-    if not f then return nil end
+    local f, _err, code = io.open(Netstate.ROOT .. path, "r")
+    if not f then return nil, code == ENOENT or code == ENOTDIR end
     local s = f:read("*a")
     f:close()
-    return s
+    return s, false
 end
 
 -- The name of the Wi-Fi interface.
@@ -40,10 +43,11 @@ end
 local function kindleSignal()
     if not require("device"):isKindle() then return nil end
     local ok, lipc = pcall(require, "liblipclua")
-    local handle = ok and lipc and lipc.init("com.github.koreader.cyberui")
-    if not handle then return nil end
+    if not ok or not lipc then return nil end
+    local opened, handle = pcall(lipc.init, "com.github.koreader.cyberui")
+    if not opened or not handle then return nil end
     local got, s = pcall(handle.get_string_property, handle, "com.lab126.wifid", "signalStrength")
-    handle:close()
+    pcall(handle.close, handle)
     return got and s or nil
 end
 
@@ -122,47 +126,68 @@ end
 
 -- The port an SSH server listens on, false when none does, nil when the system
 -- does not tell. It looks for the listening port and not for KOReader's own SSH
--- switch, so a server started any other way counts too.
+-- switch, so a server started any other way counts too (and so would anything
+-- else on such a port). "None" takes every table there is: one that cannot be
+-- read may hide a server, one that does not exist is a protocol not in use.
 function Netstate.ssh()
     local wanted = {}
     for _i, p in ipairs(SSH_PORTS) do wanted[p] = true end
     local own = G_reader_settings and tonumber(G_reader_settings:readSetting("SSH_port"))
     if own then wanted[own] = true end
-    local known, found = false, nil
+    local tables, unread, found = 0, false, nil
     for _i, path in ipairs({ "/proc/net/tcp", "/proc/net/tcp6" }) do
-        local s = read(path)
-        if s then
-            known = true
+        local s, missing = read(path)
+        if s and s:find("local_address", 1, true) then
+            tables = tables + 1
             for address, port, state in s:gmatch("%d+: (%x+):(%x+) %x+:%x+ (%x%x)") do
                 local p = tonumber(port, 16)
                 if state == TCP_LISTEN and wanted[p] and not loopback(address) and (not found or p < found) then found = p end
             end
+        elseif not missing then
+            unread = true
         end
     end
-    if not known then return nil end
-    return found or false
+    if found then return found end
+    if unread or tables == 0 then return nil end
+    return false
 end
 
 ---------------------------------------------------------------- vpn
 
+-- The names in /sys/class/net, or nil when they cannot be listed.
+local function interfaces()
+    local dir = Netstate.ROOT .. "/sys/class/net"
+    if lfs.attributes(dir, "mode") ~= "directory" then return nil end
+    local names = {}
+    local ok = pcall(function()
+        for name in lfs.dir(dir) do
+            if name ~= "." and name ~= ".." then names[#names + 1] = name end
+        end
+    end)
+    return ok and names or nil
+end
+
 -- The WireGuard tunnel: "up" or "down" when its interface exists, "off" when
 -- there is none, nil when the system does not tell. Kernel tunnels name their
 -- type; ones run by a program are only known by a name like wg0. A tunnel "up"
--- is an interface switched on here, not a peer that answers.
+-- is an interface switched on here, not a peer that answers. One that is up
+-- decides; else anything that could not be read leaves the answer unknown.
 function Netstate.vpn()
-    local dir = Netstate.ROOT .. "/sys/class/net"
-    if lfs.attributes(dir, "mode") ~= "directory" then return nil end
-    local state = "off"
-    for name in lfs.dir(dir) do
-        if name ~= "." and name ~= ".." then
-            local kind = (read("/sys/class/net/" .. name .. "/uevent") or ""):match("DEVTYPE=(%S+)")
-            if kind == "wireguard" or name:match("^wg") then
-                local flags = tonumber((read("/sys/class/net/" .. name .. "/flags") or ""):match("0x%x+") or "")
-                if flags and flags % 2 == IFF_UP then return "up" end
-                state = "down"
-            end
+    local names = interfaces()
+    if not names then return nil end
+    local state, unread = "off", false
+    for _i, name in ipairs(names) do
+        local about, missing = read("/sys/class/net/" .. name .. "/uevent")
+        if (about or ""):match("DEVTYPE=(%S+)") == "wireguard" or name:match("^wg") then
+            local flags = tonumber((read("/sys/class/net/" .. name .. "/flags") or ""):match("^(0x%x+)%s*$") or "")
+            if not flags then unread = true
+            elseif flags % 2 == IFF_UP then return "up"
+            else state = "down" end
+        elseif not about and not missing then
+            unread = true
         end
     end
+    if unread then return nil end
     return state
 end
 

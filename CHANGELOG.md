@@ -15,7 +15,7 @@ versions marked *Prerelease* are test builds.
 - **Covers that fill their frame without distortion.** System, Covers, Fit in the frame: Whole cover, Fill and crop, or Stretch. Your Stretch covers choice is kept, and a book's own page always shows the whole cover unless you stretch it.
 - **Three new layouts for the top bar.** System, Home, Top bar: Compact (one line with small gauges), HUD (joined cells, a dark label over each value) and Terminal (an inverted strip with a prompt), each shown as it would look. Legacy is the bar as it was and stays the default. Your readouts, their order and your tag are the same in all of them.
 - **As many readouts as fit.** The new layouts have no limit of six: the last ones wait when there is no room, the bar counts them ("+2") and the editor says which they are.
-- **Seven more readouts:** daily goal, Wi-Fi signal, IP address, SSH server, WireGuard, frontlight warmth and the device's name. Network ones tell the state of this device, not whether it can be reached from outside; a "?" means the device does not say.
+- **Seven more readouts:** daily goal, Wi-Fi signal, IP address, SSH server, WireGuard, frontlight warmth and the device's name. Network ones tell the state of this device, not whether it can be reached from outside; a "?" means the device does not say. SSH is told by a listening SSH port, WireGuard by its network interface.
 
 ### Changed
 

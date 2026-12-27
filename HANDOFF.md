@@ -24,7 +24,8 @@
 
 - Je to stav v zařízení, ne dostupnost zvenku. Rozpoznává se port, ne program za ním.
 - Server SSH na jiném portu a WireGuard bez vlastního síťového rozhraní (celý v programu) se ukážou jako OFF.
-- Každou minutu se čte i IP, SSH a WireGuard; lišta se překreslí jen při změně. Signál sám překreslení nevyvolá, leda když zmizí nebo se objeví.
+- Každou minutu se čte i IP, SSH a WireGuard; lišta se překreslí, jen když je změna vidět (údaj, na který nezbylo místo, překreslení nevyvolá). Signál sám překreslení nevyvolá, leda když zmizí nebo se objeví.
+- OFF a DOWN platí jen tehdy, když šlo přečíst všechno potřebné; jinak je v liště `?`. Nalezený server nebo zapnutý tunel má přednost.
 - SSID se v liště nezobrazuje, je v diagnostice.
 
 ## Audit motivů v 16 šedích
@@ -38,13 +39,14 @@
 | Bloodline | tmavý: akcent 3,3 : 1 | ano |
 | Custom | světlý akcent (žlutá) 1,6 : 1, tedy nečitelný | ano, uložená barva zůstává |
 
-Po úpravě vycházejí barevné motivy ve světlém režimu skoro stejně jako Graphite. Nabídka na mono displeji je proto dál jen Mono a Graphite, plus motiv, který je právě zapnutý. Další motivy jsem nepřidával. Stavy (vybráno, vypnuto, průběh, odznaky, grafy) se liší výplní, obrysem, šrafou nebo textem; jediná slabina byl přepínač.
+Po úpravě vycházejí barevné motivy ve světlém režimu skoro stejně jako Graphite. Nabídka na mono displeji je proto dál jen Mono a Graphite, plus motiv, který je právě zapnutý; po přepnutí z něj už ho na Apollu vybrat nejde. Další motivy jsem nepřidával. Stavy (vybráno, vypnuto, průběh, odznaky, grafy) se liší výplní, obrysem, šrafou nebo textem; jediná slabina byl přepínač.
 
 ## Ověření
 
 KOReader nightly v2026.07.2-451 pro macOS, bez okna, displej bez barev.
 
 - r1 #4 | T2: rozložení × počet údajů × dlouhý tag, stav sítě, šedé motivů | widgets, screens, features, typing, stats, install: 2152 PASS / 0 FAIL; lint a překlady 0 problémů | bugs 0
+- r2 #4 | T2: neznámý stav SSH a WireGuardu, překreslení kvůli skrytým údajům (výhrady Felixe, dada-029) | tytéž sady: 2171 PASS / 0 FAIL; lint a překlady 0 problémů; oba průchody níže zopakovány | bugs 2, opraveny; nové testy na původním kódu selžou desetkrát
 - `tests/e2e/topbar.lua` (1272 × 1696): 23 z 23. Rozložení, přesun a přidání údaje klepáním, zápis do souboru, tikání hodin.
 - `tests/e2e/topbarlooks.lua`: 5 z 5, noční režim a motivy.
 - Čtení SSH a jména prošlo i na skutečných souborech z Artemis (Ubuntu). Hodnoty na snímcích (CPU, SSH, WG…) jsou v testu dosazené.

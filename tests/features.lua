@@ -1698,6 +1698,23 @@ do
     Kit.ok(Netstate.ssh() == 8022, "KOReader's own SSH port counts too")
     G_reader_settings:delSetting("SSH_port")
 
+    -- a file that is there but cannot be read may hide a server
+    local function readable(path, yes)
+        os.execute("chmod " .. (yes and "644" or "000") .. " '" .. root .. path .. "'")
+    end
+    sockets("/proc/net/tcp", {})
+    Kit.ok(Netstate.ssh() == false, "both tables empty: no server")
+    readable("/proc/net/tcp6", false)
+    Kit.ok(Netstate.ssh() == nil, "one table that cannot be read: not known, not off")
+    sockets("/proc/net/tcp", { { ANY, 22, "0A" } })
+    Kit.ok(Netstate.ssh() == 22, "a server found in the other one still counts")
+    readable("/proc/net/tcp6", true)
+    put("/proc/net/tcp6", "")
+    sockets("/proc/net/tcp", {})
+    Kit.ok(Netstate.ssh() == nil, "nor does an empty file say there is none")
+    os.remove(root .. "/proc/net/tcp6")
+    Kit.ok(Netstate.ssh() == false, "without IPv6 the other table is enough")
+
     lfs.mkdir(root .. "/sys")
     put("/sys/class/net/wlan0/uevent", "DEVTYPE=wlan\nINTERFACE=wlan0\n")
     put("/sys/class/net/wlan0/flags", "0x1003\n")
@@ -1707,6 +1724,26 @@ do
     Kit.ok(Netstate.vpn() == "down", "a tunnel that is switched off is down")
     put("/sys/class/net/home/flags", "0x91\n")
     Kit.ok(Netstate.vpn() == "up", "and up when switched on, whatever its name")
+    put("/sys/class/net/wg1/uevent", "INTERFACE=wg1\n")
+    put("/sys/class/net/wg1/flags", "0x90\n")
+    for _i, bad in ipairs({ "", "nonsense\n", "0x91 nonsense\n" }) do
+        put("/sys/class/net/wg1/flags", bad)
+        Kit.ok(Netstate.vpn() == "up", "a tunnel that is up decides, whatever another says")
+        put("/sys/class/net/home/flags", "0x90\n")
+        Kit.ok(Netstate.vpn() == nil, "a tunnel whose flags say nothing is not known, not down")
+        put("/sys/class/net/home/flags", "0x91\n")
+    end
+    put("/sys/class/net/home/flags", "0x90\n")
+    readable("/sys/class/net/wg1/flags", false)
+    Kit.ok(Netstate.vpn() == nil, "nor is one whose flags cannot be read")
+    readable("/sys/class/net/wg1/flags", true)
+    put("/sys/class/net/wg1/flags", "0x90\n")
+    Kit.ok(Netstate.vpn() == "down", "both switched off: down")
+    local dir = lfs.dir
+    lfs.dir = function() error("cannot open") end
+    local fine, answer = pcall(Netstate.vpn)
+    lfs.dir = dir
+    Kit.ok(fine and answer == nil, "a directory that cannot be listed is not known either")
 
     put("/proc/sys/kernel/hostname", "apollo\n")
     Kit.ok(Netstate.hostname() == "apollo", "the device's name")
@@ -1720,6 +1757,16 @@ do
     Kit.ok(Netstate.fraction("4/5") == 80 and Netstate.fraction("0/0") == nil and Netstate.fraction(nil) == nil, "Kindle's own signal scale")
     Kit.ok(Netstate.ip("lo0") == "127.0.0.1" or Netstate.ip("lo") == "127.0.0.1", "an interface's address")
     Kit.ok(Netstate.ip("nosuch0") == nil, "an interface that is not there has none")
+    -- a Kindle whose message service refuses the call
+    local Device = require("device")
+    local kindle, lipc = Device.isKindle, package.loaded["liblipclua"]
+    Device.isKindle = function() return true end
+    package.loaded["liblipclua"] = { init = function() error("no lipc") end }
+    os.remove(root .. "/proc/net/wireless")
+    Netstate.forget()
+    fine, answer = pcall(Netstate.signal)
+    Kit.ok(fine and answer == nil, "a Kindle service that fails leaves the signal unknown")
+    Device.isKindle, package.loaded["liblipclua"] = kindle, lipc
     Netstate.ROOT = ""
     Netstate.forget()
 end
@@ -1784,6 +1831,27 @@ do
     Kit.ok(StatusBar.tick(bar) and #bar.places == 3, "a signal that is gone does")
     now = "12:01"
     Kit.ok(StatusBar.tick(bar) and bar.places[1].text == "12:01", "so does the clock")
+
+    -- a readout there is no room for: a refresh only when the bar looks different
+    local port = "22"
+    StatusBar.item("ssh").value = function() return port end
+    Settings.set("topbar", { "clock", "battery", "cpu", "mem", "disk", "light", "ssh" })
+    bar = StatusBar.build("legacy")
+    bar:layout(W)
+    port = "2222"
+    Kit.ok(bar.hidden.ssh and not StatusBar.tick(bar), "legacy: the seventh readout causes no refresh")
+    now = "12:02"
+    Kit.ok(StatusBar.tick(bar), "legacy: one that is shown does")
+    Settings.set("topbar", { "clock", "ssh" })
+    port = string.rep("8", 12)
+    bar = StatusBar.build("compact")
+    bar:layout(W)
+    local narrow = bar.places[2].x + bar.places[2].w - 1   -- one pixel short of both
+    while #bar.places == 2 and not bar.places[2].more do bar:layout(narrow); narrow = narrow - 1 end
+    port = string.rep("9", 12)
+    Kit.ok(bar.hidden.ssh and not StatusBar.tick(bar), "compact: a hidden readout that still does not fit causes no refresh")
+    port = "1"
+    Kit.ok(StatusBar.tick(bar) and not bar.hidden.ssh and bar.places[2].text:find("1", 1, true), "compact: one that fits now does")
 
     Netstate.hostname = function() return "Apollo" end
     local function prompt(tag)

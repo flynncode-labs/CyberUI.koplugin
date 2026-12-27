@@ -247,6 +247,15 @@ function StatusRow:layout(w, h)
     if look.spread then look.spread(self, math.max(0, room - used)) end
 end
 
+-- Everything laid out that the drawing depends on, as one text to compare.
+function StatusRow:look()
+    local t = { self.tag_text, self.tag_w }
+    for _i, p in ipairs(self.places) do
+        t[#t + 1] = table.concat({ p.more and "+" or p.item.id, p.text, tostring(p.level), p.x, p.w }, "\t")
+    end
+    return table.concat(t, "\n")
+end
+
 -- Draw it in its layout.
 function StatusRow:draw(bb, x, y)
     LAYOUTS[self.mode].draw(self, bb, x, y, Theme.get())

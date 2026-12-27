@@ -3,7 +3,7 @@
 -- in one of four layouts (System > Home > Top bar; see ui/statusrow.lua). The
 -- choice of readouts is the same in all of them. Once a minute only the `live`
 -- readouts (clock, date, battery, Wi-Fi, SSH...) are read again, and the bar is
--- redrawn only when one of them changed; the rest are read when a screen is
+-- redrawn only when that shows; the rest are read when a screen is
 -- drawn, so jumpy values like processor load never cause e-ink refreshes by
 -- themselves.
 
@@ -220,12 +220,14 @@ function StatusBar.extraHeight()
     return math.max(0, StatusRow:new({ mode = StatusBar.mode() }):naturalHeight() - Theme.get().size.status)
 end
 
--- Read the live items again; when one changed, lay the bar out anew and
--- return true so the caller repaints it.
+-- Read the live items again; when one changed, lay the bar out anew. True, so
+-- the caller repaints it, only when that shows: a readout there is no room for
+-- may change without an e-ink refresh.
 function StatusBar.tick(row)
     if not fill(row.cells, true) then return false end
+    local before = row:look()
     row:layout(row.w, row.h)
-    return true
+    return row:look() ~= before
 end
 
 return StatusBar
